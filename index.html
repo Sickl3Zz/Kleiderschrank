@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Das Programm darf nur seine eigenen Dateien laden und nichts verschicken: Bilder und Daten bleiben auf dem Geraet. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Kleiderschrank</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kleiderschrank">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{--grund:#fbfbfa;--leiste:#f4f4f2;--flaeche:#f1f1ee;--knopf:#e9e9e5;--linie:#c9c9c4;--text:#1a1a1a;--leise:#5c5c58;--akzent:#b4532f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}button,select,.karte,#figur{touch-action:manipulation}
+body{margin:0;background:var(--grund);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;display:flex;min-height:100vh;min-height:100dvh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:0 18px;background:var(--knopf)}
+@media(hover:hover){button:hover{filter:brightness(.97)}}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #7a9cc6;outline-offset:2px}
+.haupt{background:var(--akzent);color:#fff;font-weight:600}
+nav{width:184px;flex-shrink:0;background:var(--leiste);padding:32px 12px 20px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;height:100dvh}
+nav .ort{padding:12px 16px;border-radius:12px}
+nav button.ort{background:none;text-align:left;min-height:48px}nav button.ort[aria-current=page]{background:#fff;font-weight:600}
+nav .spaeter{color:var(--leise)}
+nav .spaeter small{display:block;font-size:13px}
+nav .unten{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+nav .unten button{background:#fff;padding:0 10px;font-size:15px}
+nav .unten p{margin:0 4px;font-size:13px;color:var(--leise)}
+main{flex:1;min-width:0;padding:28px;display:flex;flex-direction:column;gap:20px}
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:30px;line-height:36px;font-weight:600;letter-spacing:-.02em}
+h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em}
+input,select{height:46px;width:100%;border:1px solid var(--linie);border-radius:12px;background:#fff;padding:0 14px}
+#suche{max-width:420px}
+.filter{display:flex;flex-wrap:wrap;gap:8px}
+.filter button[aria-pressed=true]{background:var(--text);color:#fff}
+.filter button{border-radius:12px;padding:0 16px}
+#gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.karte{height:auto;padding:14px;border-radius:20px;background:var(--flaeche);text-align:left;display:flex;flex-direction:column;gap:10px;min-width:0}
+.karte img{width:100%;height:170px;object-fit:contain}
+.karte b{display:block;font-weight:500;overflow-wrap:anywhere}
+.karte span span{display:block;font-size:14px;color:var(--leise);overflow-wrap:anywhere}
+.karte.fest{cursor:default}.karte.fest:hover{filter:none}
+.karte .paar{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.karte .paar button{background:#fff;font-size:15px;padding:0 8px;min-height:44px}
+.karte .datei{font:12px/1.4 ui-monospace,Menlo,monospace}
+#papierkorb[aria-pressed=true]{background:var(--text);color:#fff}
+#m-sicherung.faellig{background:var(--akzent);color:#fff;font-weight:600}
+.seiten{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--knopf)}
+.seiten button{background:none;border-radius:10px;padding:0 6px;font-size:15px}
+.seiten button[aria-pressed=true]{background:#fff;font-weight:600}
+#ohne{align-self:flex-start;padding:0 14px;font-size:15px}
+section{display:flex;flex-direction:column;gap:20px;flex:1}
+.paarweise{display:flex;gap:8px}
+.wahlen{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.wahl{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--knopf);width:max-content}
+.wahl button{background:none;border-radius:10px;min-height:44px;padding:0 14px}
+.wahl button[aria-pressed=true]{background:#fff;font-weight:600}
+.zwei{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:stretch;flex:1}
+#figur{background:var(--flaeche);border-radius:24px;padding:26px;display:flex;align-items:center;justify-content:center;min-height:420px}
+#figur svg{width:100%;height:min(520px,calc(100dvh - 300px));min-height:360px;display:block}
+.rechts{display:flex;flex-direction:column;gap:12px;min-width:0}
+#figur [role=button]{cursor:pointer}
+#figur [role=button]:focus-visible{outline:3px solid #7a9cc6}
+.leise{color:var(--leise)}
+#auswahl{width:min(400px,92vw);text-align:center}
+.a-bild{background:var(--flaeche);border-radius:20px;padding:18px;margin-bottom:16px}.a-bild img{display:block;width:100%;height:240px;object-fit:contain}
+#a-info{margin:4px 0 18px}.a-tasten{display:flex;flex-direction:column;gap:8px}.a-tasten .haupt{min-height:52px}
+.reihe .knoepfe .schloss{background:var(--text);color:#fff;display:flex;align-items:center;gap:7px}
+#sicherungsfenster{width:min(560px,94vw)}
+#favgitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.fav{background:var(--flaeche);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.fav .bild{background:none;padding:0;height:300px;border-radius:14px}
+.fav .bild svg{width:100%;height:100%;display:block;pointer-events:none}
+.fav input{background:none;border-color:transparent;padding:0 10px;font-weight:600}.fav input:hover,.fav input:focus{background:#fff;border-color:var(--linie)}
+.fav .paar{display:flex;gap:8px}.fav .paar button{min-height:46px}.fav .paar .haupt,.fav .paar .drin{flex:1;padding:0 10px}.fav .weg{background:#fff}
+.fav p{margin:0;font-size:14px;color:var(--leise)}
+#favleer{border:2px dashed var(--linie);border-radius:20px;padding:56px 24px;text-align:center;color:var(--leise)}#favleer strong{display:block;color:var(--text);font-size:20px;margin-bottom:6px}
+#outfit{display:flex;flex-direction:column;gap:8px}
+.reihe{display:flex;align-items:center;gap:12px;background:var(--flaeche);border-radius:16px;padding:7px 10px;min-height:64px}
+.reihe .schau{width:52px;height:50px;min-height:0;padding:0;background:none;border-radius:8px;flex-shrink:0;position:relative}
+.reihe .schau img{width:100%;height:100%;object-fit:contain;display:block}
+.reihe .schau svg.socke{width:100%!important;height:100%!important;padding:0!important}
+.reihe .schau i{position:absolute;right:-7px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.reihe .name{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.reihe .knoepfe{display:flex;gap:6px}.reihe .knoepfe button{background:#fff;min-height:44px;padding:0 13px;font-size:15px;border-radius:12px}
+.nichts{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px dashed var(--linie);border-radius:16px;min-height:54px;padding:4px 10px 4px 16px;color:var(--leise)}.nichts button{min-height:42px;font-size:15px;padding:0 13px;border-radius:12px;color:var(--text)}
+.dazu{background:none;border:2px dashed var(--linie);border-radius:16px;min-height:50px;color:var(--leise)}
+#grund{margin:0;color:var(--leise);font-size:15px;display:flex;align-items:center;gap:10px}
+#marke-mut{white-space:nowrap;border-radius:10px;padding:6px 12px;font-weight:600;background:var(--knopf);color:var(--text)}
+#marke-mut.mutig{background:#f6ddd2;color:#7d3216}
+.tasten{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}.tasten>div{display:flex;flex-wrap:wrap;gap:8px}
+.tasten button{min-height:52px}.rahmen{background:#fff;border:1px solid var(--linie)}.rahmen[aria-pressed=true]{border:2px solid var(--text);font-weight:600}
+@media(max-width:900px){.zwei{grid-template-columns:1fr}.kopf{flex-wrap:wrap}}
+#leer{border:2px dashed var(--linie);border-radius:20px;padding:56px 24px;text-align:center;color:var(--leise)}
+#leer strong{display:block;color:var(--text);font-size:20px;margin-bottom:6px}
+#meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:14px;padding:14px 20px;max-width:min(560px,90vw);z-index:9}
+#warnung,#einbau{background:#fbe9e2;border-radius:14px;padding:14px 18px}#einbau strong{display:block;margin-bottom:4px}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:24px;padding:26px;width:min(860px,94vw);max-height:94vh;background:var(--grund);color:inherit;box-shadow:0 20px 60px rgba(0,0,0,.22)}
+dialog::backdrop{background:rgba(26,26,26,.35)}
+.maske{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:18px}
+#ablage{height:330px;border-radius:20px;background:var(--flaeche);display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:16px;overflow:hidden;color:var(--leise)}
+#ablage.kariert{background:repeating-conic-gradient(#e2e2dd 0 25%,#f7f7f5 0 50%) 0 0/22px 22px}
+#ablage img{max-width:100%;max-height:100%}
+.bildteil,.felder{display:flex;flex-direction:column;gap:14px;min-width:0}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--leise)}
+label>input,label>select{font-size:16px;color:var(--text)}
+.haken{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--text);min-height:32px}
+.haken input{width:20px;height:20px;accent-color:var(--akzent)}
+input[type=range]{padding:0;border:0;background:none;height:32px;accent-color:var(--akzent)}
+.farbzeile{display:flex;gap:10px}
+.farbzeile select{font-size:16px;color:var(--text)}
+#probe{width:46px;height:46px;flex-shrink:0;border-radius:12px;border:1px solid var(--linie)}
+#dateiname{font:14px/1.4 ui-monospace,Menlo,monospace;color:var(--text);overflow-wrap:anywhere}
+#hinweis{margin:0;font-size:14px;color:var(--leise)}
+.fuss{flex-wrap:wrap;display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.fuss>div{display:flex;gap:10px;margin-left:auto}
+#loeschen{background:none;color:#a3271b;padding:0 8px}
+#loeschen.sicher{background:#a3271b;color:#fff;padding:0 18px}
+body.zieht::after{content:"Bilder hier loslassen";position:fixed;inset:14px;border:3px dashed var(--akzent);border-radius:24px;background:rgba(251,251,250,.92);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;z-index:8;pointer-events:none}
+@media(max-width:760px){nav{width:128px;padding-inline:8px}.maske{grid-template-columns:1fr}main{padding:18px}}
+</style>
+</head>
+<body>
+<nav aria-label="Bereiche">
+  <button type="button" class="ort" id="n-heute">Heute</button>
+  <button type="button" class="ort" id="n-schrank">Schrank</button>
+  <button type="button" class="ort" id="n-favoriten">Favoriten</button>
+  <div class="unten">
+    <button type="button" id="papierkorb" aria-pressed="false">Papierkorb</button>
+    <button type="button" id="m-sicherung">Sicherung</button>
+    <p id="offen"></p>
+    <button type="button" id="neuversion" hidden>Neue Version laden</button>
+    <p>Testversion 0.12</p>
+  </div>
+</nav>
+<main>
+  <div id="warnung" role="alert" hidden></div>
+  <div id="einbau" hidden><strong>Fast fertig: Leg den Kleiderschrank auf den Home-Bildschirm</strong>Tippe in Safari auf Teilen, dann auf „Zum Home-Bildschirm“. Öffne ihn ab dann nur noch über das Symbol. Erst dort lädst du deine Teile, denn die App hat einen eigenen Speicher.</div>
+  <section id="heute" hidden>
+    <div class="kopf"><h1>Was ziehst du heute an?</h1><div class="wahlen"><div class="wahl" id="hosenwahl" role="group" aria-label="Hose"></div><div class="wahl" id="anlass" role="group" aria-label="Anlass"></div></div></div>
+    <div class="zwei"><div id="figur"></div><div class="rechts"><div id="outfit"></div><p id="grund"><span id="marke-mut"></span><span id="grundtext"></span></p></div></div>
+    <div class="tasten"><div><button type="button" class="rahmen" id="merken">Merken</button><button type="button" class="rahmen" id="schlecht">Passt nicht</button></div>
+      <div><button type="button" id="naechster">Neuer Vorschlag</button><button type="button" class="haupt" id="trage">Trage ich heute</button></div></div>
+  </section>
+  <section id="favoriten" hidden>
+    <div class="kopf"><h1>Gemerkte Outfits</h1></div>
+    <div id="favgitter"></div>
+    <div id="favleer" hidden><strong>Noch nichts gemerkt</strong>Tippe in „Heute“ auf „Merken“, wenn dir ein Outfit gefällt.</div>
+  </section>
+  <section id="schrank">
+  <div class="kopf"><h1 id="ueber">Mein Schrank</h1><span class="paarweise"><button type="button" id="allebilder">Alle Bilder laden</button><button type="button" class="haupt" id="neu">Neues Teil</button></span></div>
+  <input type="search" id="suche" placeholder="Suchen, z. B. Troyer oder Navy" aria-label="Schrank durchsuchen">
+  <div class="filter" id="filter" role="group" aria-label="Kategorie"></div>
+  <div id="gitter"></div>
+  <div id="leer" hidden></div>
+  </section>
+</main>
+<div id="meldung" role="status" hidden></div>
+
+<dialog id="dialog" aria-labelledby="titel">
+  <form id="formular">
+    <h2 id="titel">Neues Teil</h2>
+    <div class="maske">
+      <div class="bildteil">
+        <div class="seiten" role="group" aria-label="Ansicht"><button type="button" id="s-vorn">Vorderseite</button><button type="button" id="s-hinten">Rückseite</button></div>
+        <div id="ablage" role="button" tabindex="0" aria-label="Bild auswählen"></div>
+        <p id="hinweis"></p>
+        <div id="schneiden" hidden>
+          <label class="haken"><input type="checkbox" id="frei"> Hintergrund entfernen</label>
+          <label id="staerkefeld">Stärke (weniger, wenn am Teil etwas fehlt)<input type="range" id="staerke" min="2" max="140" value="16"></label>
+        </div>
+        <button type="button" id="ohne" hidden>Rückseite entfernen</button>
+      </div>
+      <div class="felder">
+        <label>Kategorie<select id="kategorie" required></select></label>
+        <label>Art<input id="art" list="arten" autocomplete="off" required placeholder="z. B. Troyer, Hoodie, Uhr"></label>
+        <datalist id="arten"></datalist>
+        <label>Marke<input id="marke" list="marken" autocomplete="off" placeholder="z. B. Jack &amp; Jones"></label>
+        <datalist id="marken"></datalist>
+        <label>Farbe<span class="farbzeile"><span id="probe" title="Aus dem Bild gelesen"></span><select id="farbe" required></select></span></label>
+        <label>Merkmal (nur bei ähnlichen Teilen nötig)<input id="merkmal" autocomplete="off" placeholder="z. B. Logo orange"></label>
+        <label>Dateiname<span id="dateiname"></span></label>
+        <label class="haken"><input type="checkbox" id="export"> Bild auch als Datei speichern</label>
+      </div>
+    </div>
+    <div class="fuss">
+      <button type="button" id="loeschen">Löschen</button>
+      <div><button type="button" id="aehnlich">Ähnliches Teil anlegen</button><button type="button" id="abbrechen">Abbrechen</button><button class="haupt" id="speichern">Speichern</button></div>
+    </div>
+  </form>
+</dialog>
+<dialog id="auswahl" aria-labelledby="a-titel">
+  <div class="a-bild"><img id="a-bild" alt=""></div>
+  <h2 id="a-titel"></h2>
+  <p class="leise" id="a-info"></p>
+  <div class="a-tasten"><button type="button" class="haupt" id="a-outfit">Outfit damit</button><button type="button" id="a-bearbeiten">Bearbeiten</button><button type="button" id="a-zu">Schließen</button></div>
+</dialog>
+<dialog id="sicherungsfenster" aria-labelledby="s-titel">
+  <h2 id="s-titel">Sicherung</h2>
+  <p id="letzte"></p>
+  <p class="leise">Die Datei enthält alle Teile mit Bildern, deine Favoriten und Bewertungen. Laden brauchst du nur, wenn etwas fehlt oder neue Teile dazukommen.</p>
+  <p class="leise" id="s-weg" hidden>Zum Sichern tippst du im nächsten Fenster auf „In Dateien sichern“ und wählst deinen Ordner in iCloud Drive.</p>
+  <div class="fuss"><button type="button" id="s-zu">Schließen</button><div><button type="button" id="laden">Sicherung laden</button><button type="button" class="haupt" id="sichern">Sicherung speichern</button></div></div>
+</dialog>
+<input type="file" id="bildwahl" accept="image/*" multiple hidden>
+<input type="file" id="sicherungswahl" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Regeln: hier wird bei neuen Versionen erweitert ---------- */
+const KATEGORIEN = ['T-Shirt', 'Hemd', 'Pullover', 'Hose', 'Kurze Hose', 'Schuhe', 'Accessoire'];
+const ARTEN = {
+  'T-Shirt': ['Basic', 'Oversize', 'Longsleeve', 'Poloshirt'],
+  'Hemd': ['Freizeithemd', 'Businesshemd', 'Flanellhemd', 'Kurzarmhemd', 'Overshirt'],
+  'Pullover': ['Hoodie', 'Troyer', 'Sweatshirt', 'Strickpullover', 'Sweatjacke', 'Cardigan'],
+  'Hose': ['Jeans', 'Chino', 'Stoffhose', 'Cargohose', 'Jogginghose'],
+  'Kurze Hose': ['Jeansshorts', 'Chinoshorts', 'Cargoshorts', 'Sportshorts'],
+  'Schuhe': ['Sneaker', 'Boots', 'Lederschuhe', 'Sportschuhe', 'Sandalen'],
+  'Accessoire': ['Uhr', 'Gürtel', 'Mütze', 'Cap', 'Schal', 'Kette', 'Armband', 'Ring', 'Brille']
+};
+/* Schreibweisen in Dateinamen, nur Kleinbuchstaben ohne Sonderzeichen */
+const MARKEN = {
+  'Jack & Jones': ['jackjones', 'jackandjones', 'jackundjones'], 'Only & Sons': ['onlysons', 'onlyandsons', 'onlyundsons'], 'Nike': ['nike'], 'Vans': ['vans'],
+  'Adidas': ['adidas'], 'Puma': ['puma'], 'New Balance': ['newbalance'], 'Converse': ['converse'], 'Asics': ['asics'], 'Reebok': ['reebok'], 'Casio': ['casio'],
+  "Levi's": ['levis'], 'Wrangler': ['wrangler'], 'Tommy Hilfiger': ['tommyhilfiger'], 'Calvin Klein': ['calvinklein'], 'Hugo Boss': ['hugoboss'], 'Lacoste': ['lacoste'],
+  'Carhartt': ['carhartt'], 'Dickies': ['dickies'], 'Selected': ['selectedhomme'], 'Tom Tailor': ['tomtailor'], 's.Oliver': ['soliver'], 'Esprit': ['esprit'],
+  'Zara': ['zara'], 'Uniqlo': ['uniqlo'], 'Champion': ['champion'], 'The North Face': ['thenorthface', 'northface'], 'Patagonia': ['patagonia'], 'Timberland': ['timberland'],
+  'Dr. Martens': ['drmartens'], 'Birkenstock': ['birkenstock'], 'Fossil': ['fossil'], 'Superdry': ['superdry'], 'Quiksilver': ['quiksilver'], 'Pier One': ['pierone'], 'Marc O\'Polo': ['marcopolo'], 'C&A': [], 'H&M': [], 'Bench': ['bench'], 'Ralph Lauren': ['ralphlauren']
+};
+const SOCKEN = [{ id: 'socken-schwarz', kategorie: 'Socken', farbe: 'Schwarz', hex: '#1d1d1f' }, { id: 'socken-weiss', kategorie: 'Socken', farbe: 'Weiß', hex: '#ffffff' }];
+const FARBEN = {
+  'Schwarz': [[22, 22, 24]], 'Dunkelgrau': [[70, 71, 73]], 'Grau': [[128, 129, 131]], 'Hellgrau': [[196, 197, 199]],
+  'Weiß': [[248, 248, 247]], 'Creme': [[240, 230, 208]], 'Beige': [[206, 184, 148]], 'Braun': [[125, 82, 52]],
+  'Dunkelbraun': [[66, 44, 32]], 'Oliv': [[98, 98, 58]], 'Dunkelgrün': [[42, 60, 56], [30, 74, 48]], 'Grün': [[52, 140, 74]],
+  'Hellgrün': [[166, 208, 158]], 'Türkis': [[50, 160, 165]], 'Hellblau': [[165, 198, 228]], 'Blau': [[45, 95, 180]],
+  'Navy': [[32, 38, 78], [38, 46, 72]], 'Jeansblau': [[82, 108, 142]], 'Graublau': [[63, 75, 90]], 'Lila': [[112, 70, 150]], 'Flieder': [[216, 205, 219], [204, 192, 214]], 'Rosa': [[236, 176, 190]],
+  'Rot': [[196, 38, 44]], 'Bordeaux': [[100, 26, 42]], 'Orange': [[228, 120, 40]], 'Gelb': [[240, 204, 70]], 'Bunt': []
+};
+
+/* ---------- Speicher im Browser ---------- */
+let db = null, teile = [], filter = 'Alle';
+const urls = new Map();
+const oeffneDb = () => new Promise((ok, nein) => {
+  const r = indexedDB.open('kleiderschrank', 2);
+  r.onupgradeneeded = () => { for (const n of ['teile', 'merker']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); };
+  r.onblocked = () => { $('warnung').hidden = false; $('warnung').textContent = 'Der Schrank ist noch in einem anderen Fenster offen. Bitte schließe es.'; };
+  r.onsuccess = () => { $('warnung').hidden = true; r.result.onversionchange = () => r.result.close(); ok(r.result); }; r.onerror = () => nein(r.error);
+});
+const mitDb = (art, tu, fach = 'teile') => new Promise((ok, nein) => {
+  if (!db) return nein(new Error('kein Speicher'));
+  const t = db.transaction(fach, art); const r = tu(t.objectStore(fach));
+  t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => nein(t.error);
+});
+/* Safari verliert Bilder, die als Datei gespeichert sind. Deshalb liegen sie als reine Bytes im Speicher. */
+const alsBytes = async (b) => b ? new Response(b).arrayBuffer() : null;
+const alsBlob = (b) => b ? new Blob([b], { type: 'image/png' }) : null;
+async function speichere(liste) {
+  const roh = []; for (const t of liste) { const { fehlt, ...n } = t; roh.push({ ...n, bild: await alsBytes(t.bild), bild2: await alsBytes(t.bild2) }); }
+  await mitDb('readwrite', (s) => { roh.forEach((t) => s.put(t)); });
+}
+const merke = (k, w) => { try { if (w === undefined) return localStorage.getItem(k); localStorage.setItem(k, w); } catch (e) { return null; } };
+let korb = [];
+const kennt = (kat, art) => /^polo(hemd)?$/i.test(art.trim()) && kat === 'T-Shirt' ? 'Poloshirt' : (ARTEN[kat] || []).find((a) => a.toLowerCase() === art.trim().toLowerCase());
+function stelleUm(t) { /* Version 0.1 hatte nur "detail", bis 0.5 hieß es "Polo" */
+  if (t.art === 'Polo') { t.art = 'Poloshirt'; t.datei = t.datei.replace('_Polo_', '_Poloshirt_'); return true; }
+  if (typeof t.art === 'string') return false;
+  const [erst, ...rest] = (t.detail || '').split(','), art = kennt(t.kategorie, erst);
+  t.art = art || ''; t.merkmal = (art ? rest.join(',') : t.detail || '').trim(); t.bild2 = t.bild2 || null; delete t.detail; return true;
+}
+let protokoll = [], bewertungen = [], favoriten = [];
+async function lese() {
+  const alle = (await mitDb('readonly', (s) => s.getAll())).sort((a, b) => b.angelegt - a.angelegt), um = [];
+  for (const t of alle) {
+    let neu = false; const alt = t.bild instanceof Blob || t.bild2 instanceof Blob;
+    try { if (alt) { for (const f of ['bild', 'bild2']) if (t[f] instanceof Blob) { t[f] = await alsBytes(t[f]); if (!t[f].byteLength) throw new Error('leer'); } neu = true; } } catch (e) { t.fehlt = true; t.bild = t.bild2 = null; }
+    t.bild = alsBlob(t.bild); t.bild2 = alsBlob(t.bild2);
+    if ((stelleUm(t) || neu) && !t.fehlt) um.push(t);
+  }
+  if (um.length) await speichere(um);
+  const m = await mitDb('readonly', (s) => s.getAll(), 'merker');
+  protokoll = (m.find((x) => x.id === 'protokoll') || {}).liste || []; bewertungen = (m.find((x) => x.id === 'bewertungen') || {}).liste || []; favoriten = (m.find((x) => x.id === 'favoriten') || {}).liste || [];
+  protokoll = protokoll.map((x) => ({ ...x, anlass: anlassNeu(x.anlass) })); bewertungen = bewertungen.map((x) => ({ ...x, anlass: anlassNeu(x.anlass) }));
+  teile = alle.filter((t) => !t.geloescht); korb = alle.filter((t) => t.geloescht).sort((a, b) => b.geloescht - a.geloescht);
+  urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); masse.clear();
+  alle.forEach((t) => { if (t.bild) urls.set(t.id, URL.createObjectURL(t.bild)); if (t.bild2) urls.set(t.id + '#2', URL.createObjectURL(t.bild2)); });
+  $('warnung').hidden = !alle.some((t) => t.fehlt);
+  $('warnung').textContent = 'Einige Bilder ließen sich gerade nicht lesen. Beende ' + PROGRAMM + ' ganz und öffne den Schrank neu. Fehlen sie dann immer noch, lade deine letzte Sicherung.';
+  zipBereit = kopie = null; zeige(); pruefeOutfit();
+}
+const merkeListe = (id, liste) => mitDb('readwrite', (s) => s.put({ id, liste }), 'merker');
+const offeneAenderungen = () => +merke('ungesichert') || 0;
+const zaehleAenderung = () => merke('ungesichert', String(offeneAenderungen() + 1));
+
+/* ---------- Anzeige ---------- */
+const MOBIL = navigator.maxTouchPoints > 1; /* iPad und Handy */
+const ALS_APP = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const PROGRAMM = ALS_APP ? 'die App' : 'Safari';
+let meldeUhr;
+function melde(text) { (document.querySelector('dialog[open]') || document.body).append($('meldung')); $('meldung').textContent = text; $('meldung').hidden = false; clearTimeout(meldeUhr); meldeUhr = setTimeout(() => { $('meldung').hidden = true; }, 5000); }
+function sockenbild(farbe) {
+  const ns = 'http://www.w3.org/2000/svg', v = document.createElementNS(ns, 'svg'); v.setAttribute('viewBox', '0 0 120 100'); v.setAttribute('class', 'socke'); v.setAttribute('aria-hidden', 'true'); v.style.cssText = 'width:100%;height:170px;padding:22px';
+  const strich = farbe === '#ffffff' ? '#8a8a85' : '#55555a';
+  for (const x of [38, 0]) for (const [d, f] of [['M30 8 H56 V52 C56 60 62 64 68 70 C78 80 66 94 54 88 L34 74 C30 71 30 66 30 60 Z', farbe], ['M30 18 H56 M31 64 C40 62 46 68 45 80', 'none']]) {
+    const w = document.createElementNS(ns, 'path'); w.setAttribute('d', d); w.setAttribute('fill', f); w.setAttribute('stroke', strich); w.setAttribute('stroke-width', '1.6'); w.setAttribute('stroke-linejoin', 'round'); w.setAttribute('transform', 'translate(' + (x - 8) + ' 0)'); v.append(w);
+  }
+  return v;
+}
+const neuesElement = (art, text) => { const e = document.createElement(art); if (text !== undefined) e.textContent = text; return e; };
+const titel = (t) => [t.art || t.kategorie, ['Basic', 'Oversize'].includes(t.art) ? 'T-Shirt' : '', t.marke].filter(Boolean).join(' ');
+function korbkarte(t) {
+  const k = neuesElement('div'); k.className = 'karte fest'; const i = new Image(); i.src = urls.get(t.id) || ''; i.alt = '';
+  const s = neuesElement('span'), d = neuesElement('span', 'Im Ordner: ' + t.datei); d.className = 'datei';
+  s.append(neuesElement('b', titel(t)), neuesElement('span', [t.farbe, t.merkmal].filter(Boolean).join(', ')), d);
+  const p = neuesElement('div'), z = neuesElement('button', 'Zurückholen'), w = neuesElement('button', 'Endgültig löschen'); p.className = 'paar'; z.type = w.type = 'button';
+  z.onclick = async () => { try { const n = { ...t }; delete n.geloescht; if (t.fehlt) throw new Error('Bild'); await speichere([n]); zaehleAenderung(); await lese(); melde('Wieder im Schrank'); } catch (e) { melde('Das hat nicht geklappt.'); } };
+  w.onclick = async () => { if (!confirm('Dieses Teil endgültig löschen? Das lässt sich nicht rückgängig machen.')) return; try { await mitDb('readwrite', (st) => st.delete(t.id)); await lese(); melde('Gelöscht. Im Ordner kannst du auch löschen: ' + t.datei); } catch (e) { melde('Das hat nicht geklappt.'); } };
+  p.append(z, w); k.append(i, s, p); return k;
+}
+function zeige() {
+  const imKorb = filter === 'Papierkorb', alle = [...teile, ...SOCKEN];
+  const box = $('filter'); box.replaceChildren(); box.hidden = $('suche').hidden = $('allebilder').hidden = imKorb;
+  $('ueber').textContent = imKorb ? 'Papierkorb' : 'Mein Schrank';
+  $('papierkorb').textContent = 'Papierkorb' + (korb.length ? ' (' + korb.length + ')' : ''); $('papierkorb').setAttribute('aria-pressed', String(imKorb));
+  ['Alle', ...KATEGORIEN].forEach((k) => {
+    const n = k === 'Alle' ? alle.length : alle.filter((t) => t.kategorie === k).length; if (!n && filter !== k) return;
+    const b = neuesElement('button', (k === 'Accessoire' && nurUhren(teile.filter((t) => t.kategorie === k)) ? 'Uhren' : k) + ' ' + n); b.type = 'button'; b.setAttribute('aria-pressed', String(filter === k));
+    b.onclick = () => { filter = k; zeige(); }; box.append(b);
+  });
+  const worte = $('suche').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const treffer = alle.filter((t) => (filter === 'Alle' || t.kategorie === filter) &&
+    worte.every((w) => [t.kategorie, t.art, t.marke, t.farbe, t.merkmal].join(' ').toLowerCase().includes(w)));
+  $('gitter').replaceChildren(...(imKorb ? korb.map(korbkarte) : treffer.map((t) => {
+    const fest = t.kategorie === 'Socken', k = neuesElement(fest ? 'div' : 'button'); k.className = 'karte' + (fest ? ' fest' : '');
+    const s = neuesElement('span');
+    if (fest) { s.append(neuesElement('b', 'Socken')); k.title = 'Socken ' + t.farbe; k.append(sockenbild(t.hex), s); return k; }
+    k.type = 'button'; k.onclick = () => waehle(t);
+    const i = new Image(); i.src = urls.get(t.id) || ''; i.alt = '';
+    s.append(neuesElement('b', titel(t))); k.title = [t.farbe, t.merkmal].filter(Boolean).join(', '); k.setAttribute('aria-label', titel(t) + ', ' + k.title);
+    k.append(i, s); return k;
+  })));
+  const nichts = imKorb ? !korb.length : !treffer.length, neuHier = !imKorb && !teile.length && filter === 'Alle' && !worte.length;
+  $('leer').hidden = !(nichts || neuHier);
+  $('leer').replaceChildren(neuesElement('strong', imKorb ? 'Der Papierkorb ist leer' : neuHier ? 'Dein Schrank ist noch leer' : 'Nichts gefunden'),
+    imKorb ? 'Gelöschte Teile landen zuerst hier.' : neuHier ? 'Zieh Bilder in dieses Fenster oder tippe auf „Neues Teil“.' : 'Ändere die Suche oder die Kategorie.');
+  const l = merke('letzteSicherung'), n = offeneAenderungen();
+  $('letzte').textContent = 'Letzte Sicherung: ' + (l ? new Date(+l).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' Uhr' : 'noch keine') + '.' + (n ? ' ' + n + (n === 1 ? ' Änderung ist' : ' Änderungen sind') + ' noch nicht gesichert.' : '');
+  $('offen').textContent = n ? n + (n === 1 ? ' Änderung' : ' Änderungen') + ' noch nicht gesichert' : ''; $('m-sicherung').className = n ? 'faellig' : '';
+}
+
+let gewaehlt = null;
+function waehle(t) {
+  gewaehlt = t; $('a-bild').src = urls.get(t.id) || ''; $('a-titel').textContent = titel(t); $('a-info').textContent = [t.farbe, t.merkmal].filter(Boolean).join(', ');
+  $('auswahl').showModal();
+}
+
+/* ---------- Bild freistellen ---------- */
+const leseDatei = (f, wie) => new Promise((ok, nein) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => nein(r.error); r[wie](f); });
+const ladeBild = (src) => new Promise((ok, nein) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => nein(new Error('Bild nicht lesbar')); i.src = src; });
+const leinwand = (b, h) => { const c = document.createElement('canvas'); c.width = b; c.height = h; return c; };
+function skaliere(q, max) {
+  const b0 = q.naturalWidth || q.width, h0 = q.naturalHeight || q.height, f = Math.min(1, max / Math.max(b0, h0));
+  const c = leinwand(Math.max(1, Math.round(b0 * f)), Math.max(1, Math.round(h0 * f))), x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high'; x.drawImage(q, 0, 0, c.width, c.height); return c;
+}
+function pruefeRand(c) {
+  const { width: b, height: h } = c, d = c.getContext('2d').getImageData(0, 0, b, h).data, rand = []; let klar = 0;
+  for (let p = 3; p < d.length; p += 4) if (d[p] < 10) klar++;
+  for (let x = 0; x < b; x++) rand.push(x, (h - 1) * b + x);
+  for (let y = 0; y < h; y++) rand.push(y * b, y * b + b - 1);
+  const mitte = (k) => rand.map((p) => d[p * 4 + k]).sort((a, z) => a - z)[rand.length >> 1];
+  const f = [mitte(0), mitte(1), mitte(2)];
+  const gleich = rand.filter((p) => Math.max(...f.map((v, k) => Math.abs(v - d[p * 4 + k]))) <= 16).length / rand.length;
+  return { transparent: klar / (b * h) > 0.02, farbe: f, einfarbig: gleich > 0.7 };
+}
+function schneide(c, grund, staerke) {
+  const { width: b, height: h } = c, x = c.getContext('2d'), bild = x.getImageData(0, 0, b, h), d = bild.data;
+  const weg = new Uint8Array(b * h), stapel = [];
+  const pruef = (p) => {
+    if (weg[p]) return; const q = p * 4;
+    if (Math.abs(d[q] - grund[0]) <= staerke && Math.abs(d[q + 1] - grund[1]) <= staerke && Math.abs(d[q + 2] - grund[2]) <= staerke) { weg[p] = 1; stapel.push(p); }
+  };
+  for (let i = 0; i < b; i++) { pruef(i); pruef((h - 1) * b + i); }
+  for (let i = 0; i < h; i++) { pruef(i * b); pruef(i * b + b - 1); }
+  while (stapel.length) { const p = stapel.pop(), s = p % b; if (s) pruef(p - 1); if (s < b - 1) pruef(p + 1); if (p >= b) pruef(p - b); if (p < (h - 1) * b) pruef(p + b); }
+  /* Rand um einen Bildpunkt zuruecknehmen und weichzeichnen, damit kein heller Saum bleibt */
+  const fest = new Uint8Array(b * h);
+  for (let y = 0; y < h; y++) for (let s = 0; s < b; s++) {
+    const p = y * b + s;
+    fest[p] = !weg[p] && !(s && weg[p - 1]) && !(s < b - 1 && weg[p + 1]) && !(y && weg[p - b]) && !(y < h - 1 && weg[p + b]) ? 1 : 0;
+  }
+  for (let y = 0; y < h; y++) for (let s = 0; s < b; s++) {
+    let summe = 0, n = 0;
+    for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const v = y + j, u = s + i; if (v >= 0 && u >= 0 && v < h && u < b) { summe += fest[v * b + u]; n++; } }
+    const p = y * b + s; d[p * 4 + 3] = weg[p] ? 0 : Math.round(255 * summe / n);
+  }
+  const aus = leinwand(b, h); aus.getContext('2d').putImageData(bild, 0, 0); return aus;
+}
+function beschneide(c) {
+  const { width: b, height: h } = c, d = c.getContext('2d').getImageData(0, 0, b, h).data;
+  let l = b, r = -1, o = h, u = -1;
+  for (let y = 0; y < h; y++) for (let s = 0; s < b; s++) if (d[(y * b + s) * 4 + 3] > 20) { if (s < l) l = s; if (s > r) r = s; if (y < o) o = y; if (y > u) u = y; }
+  if (r < 0) return null;
+  const a = leinwand(r - l + 1, u - o + 1); a.getContext('2d').drawImage(c, -l, -o); return a;
+}
+
+/* ---------- Farbe erkennen ---------- */
+function lab([r, g, b]) {
+  const [x, y, z] = [r, g, b].map((v) => { v /= 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92; });
+  const f = (t) => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const X = f((0.4124 * x + 0.3576 * y + 0.1805 * z) / 0.95047), Y = f(0.2126 * x + 0.7152 * y + 0.0722 * z), Z = f((0.0193 * x + 0.1192 * y + 0.9505 * z) / 1.08883);
+  return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+}
+const FARBPUNKTE = Object.entries(FARBEN).flatMap(([name, werte]) => werte.map((w) => ({ name, lab: lab(w) })));
+function erkenneFarbe(c) {
+  const k = skaliere(c, 90), d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data, stimmen = {};
+  for (let p = 0; p < d.length; p += 4) {
+    if (d[p + 3] < 200) continue;
+    const rgb = [d[p], d[p + 1], d[p + 2]], l = lab(rgb); let best, nah = Infinity;
+    /* Helligkeit zaehlt weniger als der Farbton, sonst stoeren Falten und Schatten */
+    for (const f of FARBPUNKTE) { const a = 0.6 * (l[0] - f.lab[0]) ** 2 + 1.6 * ((l[1] - f.lab[1]) ** 2 + (l[2] - f.lab[2]) ** 2); if (a < nah) { nah = a; best = f.name; } }
+    const s = stimmen[best] ??= { n: 0, r: 0, g: 0, b: 0 }; s.n++; s.r += rgb[0]; s.g += rgb[1]; s.b += rgb[2];
+  }
+  const sieger = Object.entries(stimmen).sort((a, z) => z[1].n - a[1].n)[0];
+  if (!sieger) return null;
+  const s = sieger[1]; return { name: sieger[0], hex: '#' + [s.r, s.g, s.b].map((v) => Math.round(v / s.n).toString(16).padStart(2, '0')).join('') };
+}
+
+/* ---------- Dateinamen: Kategorie_Marke_Farbe_Detail ---------- */
+const teilname = (t) => t.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^A-Za-z0-9-]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+function dateiname(t, id) {
+  const basis = [t.kategorie, t.art, t.marke, t.farbe, t.merkmal].map((v) => teilname(v || '')).filter(Boolean).join('_') || 'Teil';
+  const vergeben = new Set([...teile, ...korb].filter((x) => x.id !== id).map((x) => x.datei.replace(/\.png$/, ''))); let name = basis, n = 2;
+  while (vergeben.has(name)) name = basis + '_' + n++;
+  return name + '.png';
+}
+const seitenname = (datei, seite) => datei.replace(/\.png$/, seite === 'hinten' ? '_Rueckseite.png' : '_Vorderseite.png');
+function markeAus(name) {
+  const roh = name.toLowerCase().replace(/&/g, ''), stuecke = roh.split(/[^a-z]+/).filter(Boolean), kette = stuecke.join('');
+  const eigene = [...new Set(teile.map((t) => t.marke).filter(Boolean))].map((m) => [m, [m.toLowerCase().replace(/[^a-z]/g, '')]]);
+  const hit = [...Object.entries(MARKEN), ...eigene].find(([, w]) => w.some((x) => x.length >= 6 ? kette.includes(x) : x.length > 2 && stuecke.some((s) => s === x || (x.length > 3 && s.startsWith(x) && s.length <= x.length + 2))));
+  return hit ? hit[0] : '';
+}
+function ladeHerunter(blob, name) {
+  const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+
+/* Auf dem iPad öffnet sich das Teilen-Fenster mit „In Dateien sichern“, am Mac landet die Datei bei den Downloads. */
+async function gibAus(blob, name) {
+  const f = MOBIL && navigator.canShare ? new File([blob], name, { type: blob.type }) : null;
+  if (f && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); return 'geteilt'; }
+    catch (e) { if (e.name === 'AbortError') return 'abgebrochen'; if (e.name === 'NotAllowedError') return 'nochmal'; }
+  }
+  ladeHerunter(blob, name); return 'geladen';
+}
+
+/* ---------- Eingabefenster ---------- */
+let offen = null, warte = [], gesamt = 0, lauf = 0;
+const werte = () => ({ kategorie: $('kategorie').value, art: kennt($('kategorie').value, $('art').value) || $('art').value.trim(), marke: $('marke').value.trim(), farbe: $('farbe').value, merkmal: $('merkmal').value.trim() });
+const hatRueckseite = () => !!(offen.hinten.fertig || offen.hinten.da);
+function zeigeName() {
+  const d = dateiname(werte(), offen && offen.id);
+  $('dateiname').textContent = offen && hatRueckseite() ? seitenname(d, 'vorn') + ' und ' + seitenname(d, 'hinten') : d;
+}
+const zeigeArten = () => $('arten').replaceChildren(...(ARTEN[$('kategorie').value] || []).map((a) => { const o = neuesElement('option'); o.value = a; return o; }));
+const seiteLeer = (url) => ({ da: url || null, roh: null, rand: null, fertig: null, frei: false, staerke: 16, text: '' });
+function oeffne(teil, vorlage) {
+  lauf++; const v = teil || vorlage;
+  offen = { id: teil ? teil.id : null, teil, hex: teil ? teil.hex : null, farbeSelbst: !!teil, seite: 'vorn',
+    vorn: seiteLeer(teil && urls.get(teil.id)), hinten: seiteLeer(teil && urls.get(teil.id + '#2')) };
+  $('titel').textContent = teil ? 'Teil bearbeiten' : vorlage ? 'Ähnliches Teil' : gesamt > 1 ? 'Neues Teil (' + (gesamt - warte.length) + ' von ' + gesamt + ')' : 'Neues Teil';
+  $('kategorie').value = v ? v.kategorie : KATEGORIEN.includes(filter) ? filter : '';
+  $('art').value = v ? v.art : ''; $('marke').value = v ? v.marke : ''; $('farbe').value = teil ? teil.farbe : ''; $('merkmal').value = teil ? teil.merkmal : '';
+  $('marken').replaceChildren(...[...new Set([...teile.map((t) => t.marke).filter(Boolean), ...Object.keys(MARKEN)])].sort().map((m) => { const o = neuesElement('option'); o.value = m; return o; }));
+  zeigeArten(); $('probe').style.background = offen.hex || 'transparent';
+  $('export').checked = !MOBIL && !teil && merke('export') !== 'nein'; $('export').closest('label').hidden = MOBIL;
+  $('loeschen').hidden = $('aehnlich').hidden = !teil;
+  zeigeSeite();
+  if (!$('dialog').open) $('dialog').showModal();
+}
+const bearbeite = (t) => { warte = []; gesamt = 0; oeffne(t); };
+function zeigeSeite() {
+  const s = offen[offen.seite], hinten = offen.seite === 'hinten';
+  $('s-vorn').setAttribute('aria-pressed', String(!hinten)); $('s-hinten').setAttribute('aria-pressed', String(hinten));
+  $('schneiden').hidden = !s.roh || s.rand.transparent; $('frei').checked = s.frei; $('staerke').value = s.staerke; $('staerkefeld').hidden = !s.frei;
+  $('ohne').hidden = !hinten || !hatRueckseite();
+  $('hinweis').textContent = s.text || (s.da ? 'Tippe auf das Bild, um es auszutauschen.' : hinten ? 'Nur nötig, wenn das Teil hinten anders aussieht.' : '');
+  const leer = !s.fertig && !s.da; $('ablage').className = leer ? '' : 'kariert';
+  if (s.fertig) { $('ablage').replaceChildren(s.fertig); s.fertig.style.maxWidth = s.fertig.style.maxHeight = '100%'; }
+  else if (s.da) { const i = new Image(); i.src = s.da; i.alt = 'Vorschau'; $('ablage').replaceChildren(i); }
+  else $('ablage').replaceChildren(s.roh ? 'Es bleibt nichts übrig. Zieh die Stärke nach links.' : 'Bild hierher ziehen oder tippen');
+  $('speichern').disabled = !(offen.vorn.fertig || (offen.vorn.da && !offen.vorn.roh)) || !!(offen.hinten.roh && !offen.hinten.fertig); zeigeName();
+}
+async function nimmBild(datei) {
+  const nr = ++lauf, seite = offen.seite, ziel = offen; $('speichern').disabled = true; $('ablage').className = ''; $('ablage').replaceChildren('Bild wird gelesen …');
+  try {
+    const c = skaliere(await ladeBild(await leseDatei(datei, 'readAsDataURL')), 1100);
+    if (nr !== lauf || ziel !== offen) return;
+    const s = offen[seite] = seiteLeer(), r = pruefeRand(c); s.roh = c; s.rand = r; s.frei = !r.transparent && r.einfarbig;
+    s.text = r.transparent ? 'Der Hintergrund ist schon durchsichtig.' : r.einfarbig ? 'Hintergrund automatisch entfernt. Fehlt etwas am Teil, zieh die Stärke nach links. Bleibt ein Schatten, nach rechts.'
+      : 'Der Hintergrund ist nicht einfarbig und bleibt deshalb erhalten. Alternativ im Finder freistellen.';
+    if (seite === 'vorn' && !$('marke').value) { const m = markeAus(datei.name); if (m) { $('marke').value = m; s.text += ' Die Marke stammt aus dem Dateinamen.'; } }
+    rechne(seite);
+  } catch (e) {
+    if (nr !== lauf || ziel !== offen) return;
+    zeigeSeite(); melde('Dieses Bild lässt sich nicht öffnen. Bitte ein anderes wählen.');
+  }
+}
+function rechne(seite) {
+  const s = offen && offen[seite]; if (!s || !s.roh) return;
+  const c = beschneide(s.frei ? schneide(s.roh, s.rand.farbe, s.staerke) : s.roh);
+  s.fertig = c ? skaliere(c, 700) : null;
+  if (s.fertig && seite === 'vorn') {
+    const f = erkenneFarbe(s.fertig);
+    if (f) { offen.hex = f.hex; $('probe').style.background = f.hex; if (!offen.farbeSelbst) $('farbe').value = f.name; }
+  }
+  zeigeSeite();
+}
+function wechsle(seite) { if (!offen || offen.seite === seite) return; lauf++; offen.seite = seite; zeigeSeite(); }
+function naechstes() {
+  const d = warte.shift();
+  if (d) { oeffne(null); nimmBild(d); } else { gesamt = 0; $('dialog').close(); }
+}
+function nimmDateien(liste) {
+  const bilder = [...liste].filter((f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|avif|heic|gif)$/i.test(f.name));
+  if (!bilder.length) return melde('Das war keine Bilddatei. Sichere das Bild zuerst auf dem Mac und zieh dann die Datei hierher.');
+  if ($('dialog').open) { nimmBild(bilder[0]); if (bilder.length > 1) melde('Hier passt nur ein Bild, ich habe das erste genommen.'); return; }
+  warte = bilder; gesamt = bilder.length; naechstes();
+}
+const alsPng = (c) => new Promise((ok, nein) => c.toBlob((b) => b ? ok(b) : nein(new Error('Bild leer')), 'image/png'));
+$('formular').onsubmit = async (e) => {
+  e.preventDefault(); if (!offen || $('speichern').disabled) return; $('speichern').disabled = true;
+  try {
+    const o = offen, w = werte(), bild = o.vorn.fertig ? await alsPng(o.vorn.fertig) : o.teil.bild;
+    const bild2 = o.hinten.fertig ? await alsPng(o.hinten.fertig) : o.hinten.da ? o.teil.bild2 : null;
+    const t = { id: o.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7), angelegt: o.teil ? o.teil.angelegt : Date.now(), ...w, hex: o.hex, datei: dateiname(w, o.id), bild, bild2 };
+    await speichere([t]); zaehleAenderung();
+    if (!o.teil && !MOBIL) merke('export', $('export').checked ? 'ja' : 'nein');
+    const umbenannt = o.teil && o.teil.datei !== t.datei && !$('export').checked && !MOBIL;
+    if ($('export').checked) {
+      ladeHerunter(bild, bild2 ? seitenname(t.datei, 'vorn') : t.datei);
+      if (bild2) setTimeout(() => ladeHerunter(bild2, seitenname(t.datei, 'hinten')), 700);
+    }
+    await lese(); melde(umbenannt ? 'Gespeichert. Im Ordner heißt das Bild noch: ' + o.teil.datei : 'Gespeichert: ' + [t.art, t.marke, t.farbe].filter(Boolean).join(' ')); naechstes();
+  } catch (f) { $('speichern').disabled = false; melde('Speichern hat nicht geklappt. Die Änderung ist noch nicht im Schrank.'); }
+};
+$('loeschen').onclick = async () => {
+  try { const t = { ...offen.teil, geloescht: Date.now() }; if (t.fehlt) throw new Error('Bild'); await speichere([t]); zaehleAenderung(); await lese(); $('dialog').close(); melde('Liegt jetzt im Papierkorb'); } catch (e) { melde('Löschen hat nicht geklappt.'); }
+};
+$('aehnlich').onclick = () => { const v = offen.teil; warte = []; gesamt = 0; oeffne(null, v); };
+
+/* ---------- Sicherung ---------- */
+let kopie = null; /* fertige Sicherung: Das iPad erlaubt das Teilen nur direkt nach dem Tippen */
+async function baueSicherung() {
+  const liste = []; for (const t of teile) liste.push({ ...t, bild: await leseDatei(t.bild, 'readAsDataURL'), bild2: t.bild2 ? await leseDatei(t.bild2, 'readAsDataURL') : null });
+  return { zahl: liste.length, stand: offeneAenderungen(), blob: new Blob([JSON.stringify({ programm: 'Kleiderschrank', format: 3, teile: liste, protokoll, bewertungen, favoriten })], { type: 'application/json' }), name: zeitstempel() + '_Kleiderschrank_Sicherung_' + liste.length + '-Teile.json' };
+}
+async function bereiteKopieVor() {
+  kopie = null; if (!MOBIL || !teile.length || teile.some((t) => t.fehlt)) return;
+  $('sichern').disabled = true; try { kopie = await baueSicherung(); } catch (e) { kopie = null; } $('sichern').disabled = false;
+}
+$('sichern').onclick = async () => {
+  if (!teile.length) return melde('Es gibt noch nichts zu sichern.');
+  if (teile.some((t) => t.fehlt)) return melde('Es fehlen gerade Bilder. Beende ' + PROGRAMM + ' ganz und versuche es dann noch einmal.');
+  try {
+    if (!kopie) kopie = await baueSicherung();
+    const k = kopie, wie = await gibAus(k.blob, k.name);
+    if (wie === 'abgebrochen') return melde('Nicht gesichert. Du hast das Teilen abgebrochen.');
+    if (wie === 'nochmal') return melde('Die Kopie ist jetzt bereit. Tippe bitte noch einmal.');
+    kopie = null; merke('letzteSicherung', String(Date.now())); merke('ungesichert', String(Math.max(0, offeneAenderungen() - k.stand))); zeige();
+    melde(wie === 'geteilt' ? k.zahl + ' Teile gesichert.' : k.zahl + ' Teile gesichert. Die Datei liegt bei deinen Downloads.');
+  } catch (e) { melde('Die Sicherung hat nicht geklappt.'); }
+};
+if (MOBIL) { $('sichern').textContent = 'Kopie in iCloud legen'; $('laden').textContent = 'Kopie laden'; $('s-weg').hidden = false; }
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n; });
+function packeZip(dateien) { /* ohne Kompression, PNG ist schon komprimiert */
+  const teileZ = [], liste = [], j = new Date(), zeit = j.getHours() << 11 | j.getMinutes() << 5 | j.getSeconds() >> 1, tag = j.getFullYear() - 1980 << 9 | j.getMonth() + 1 << 5 | j.getDate(); let ort = 0;
+  for (const { name, daten } of dateien) {
+    const n = new TextEncoder().encode(name); let c = ~0; for (const b of daten) c = CRC[(c ^ b) & 255] ^ (c >>> 8); c = ~c >>> 0;
+    const kopf = (zentral) => { const v = new DataView(new ArrayBuffer(zentral ? 46 : 30)); let p = 0; const a = (w, l) => { l === 2 ? v.setUint16(p, w, true) : v.setUint32(p, w, true); p += l; };
+      a(zentral ? 0x02014b50 : 0x04034b50, 4); if (zentral) a(20, 2); a(20, 2); a(0x800, 2); a(0, 2); a(zeit, 2); a(tag, 2); a(c, 4); a(daten.length, 4); a(daten.length, 4); a(n.length, 2); a(0, 2); if (zentral) { a(0, 2); a(0, 2); a(0, 2); a(0, 4); a(ort, 4); } return v.buffer; };
+    teileZ.push(kopf(false), n, daten); liste.push(kopf(true), n); ort += 30 + n.length + daten.length;
+  }
+  const groesse = liste.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true); e.setUint32(12, groesse, true); e.setUint32(16, ort, true);
+  return new Blob([...teileZ, ...liste, e.buffer], { type: 'application/zip' });
+}
+const zeitstempel = () => { const j = new Date(), z = (n) => String(n).padStart(2, '0'); return z(j.getFullYear() % 100) + z(j.getMonth() + 1) + z(j.getDate()) + '_' + z(j.getHours()) + z(j.getMinutes()); };
+let zipBereit = null;
+async function gibZip() {
+  const z = zipBereit, wie = await gibAus(z.blob, z.name); if (wie === 'nochmal') return melde('Die Bilder sind jetzt bereit. Tippe bitte noch einmal auf „Alle Bilder laden“.');
+  zipBereit = null; melde(wie === 'abgebrochen' ? 'Nicht gespeichert. Du hast das Teilen abgebrochen.' : z.zahl + (wie === 'geteilt' ? ' Bilder als ZIP-Datei gespeichert.' : ' Bilder liegen als ZIP-Datei bei deinen Downloads.'));
+}
+$('allebilder').onclick = async () => {
+  if (zipBereit) return gibZip();
+  if (!teile.length) return melde('Es sind noch keine Bilder da.');
+  if (teile.some((t) => t.fehlt)) return melde('Es fehlen gerade Bilder. Beende ' + PROGRAMM + ' ganz und versuche es dann noch einmal.');
+  try {
+    const d = []; for (const t of teile) { d.push({ name: t.bild2 ? seitenname(t.datei, 'vorn') : t.datei, daten: new Uint8Array(await alsBytes(t.bild)) }); if (t.bild2) d.push({ name: seitenname(t.datei, 'hinten'), daten: new Uint8Array(await alsBytes(t.bild2)) }); }
+    zipBereit = { zahl: d.length, blob: packeZip(d), name: zeitstempel() + '_Kleiderschrank_Bilder_' + teile.length + '-Teile.zip' }; await gibZip();
+  } catch (e) { melde('Das Laden der Bilder hat nicht geklappt.'); }
+};
+$('laden').onclick = () => $('sicherungswahl').click();
+$('sicherungswahl').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const s = JSON.parse(await leseDatei(f, 'readAsText')); if (s.programm !== 'Kleiderschrank' || ![1, 2, 3].includes(s.format) || !Array.isArray(s.teile)) throw new Error('Format');
+    const text = (v) => typeof v === 'string' ? v : '';
+    const alsBild = (v) => { const m = /^data:(image\/png);base64,(.+)$/.exec(text(v)); return m ? new Blob([Uint8Array.from(atob(m[2]), (z) => z.charCodeAt(0))], { type: m[1] }) : null; };
+    const neu = s.teile.map((t) => {
+      const bild = alsBild(t.bild); if (!bild || !text(t.id)) throw new Error('Teil');
+      const n = { id: t.id, angelegt: +t.angelegt || Date.now(), kategorie: text(t.kategorie), marke: text(t.marke), farbe: text(t.farbe),
+        hex: /^#[0-9a-f]{6}$/i.test(t.hex) ? t.hex : null, datei: text(t.datei), bild, bild2: alsBild(t.bild2) };
+      if (typeof t.art === 'string') { n.art = t.art; n.merkmal = text(t.merkmal); stelleUm(n); } else { n.detail = text(t.detail); stelleUm(n); }
+      return n;
+    });
+    const doppelt = neu.filter((n) => teile.some((t) => t.id === n.id)).length;
+    if (doppelt && !confirm(doppelt + ' Teile gibt es hier schon. Sie werden mit dem Stand aus der Sicherung überschrieben. Fortfahren?')) return;
+    await speichere(neu);
+    if (Array.isArray(s.protokoll)) { const tage = new Map([...s.protokoll, ...protokoll].filter((x) => x && Array.isArray(x.ids)).map((x) => [text(x.tag), { tag: text(x.tag), anlass: text(x.anlass), ids: x.ids.map(text) }])); await merkeListe('protokoll', [...tage.values()]); }
+    if (Array.isArray(s.bewertungen)) { const alt = new Map([...s.bewertungen, ...bewertungen].filter((x) => x && Array.isArray(x.ids)).map((x) => [x.ids.map(text).join('+') + text(x.anlass), { ids: x.ids.map(text), gut: !!x.gut, anlass: text(x.anlass) }])); await merkeListe('bewertungen', [...alt.values()]); }
+    if (Array.isArray(s.favoriten)) { const alt = new Map([...s.favoriten, ...favoriten].filter((x) => x && Array.isArray(x.ids)).map((x) => [x.ids.map(text).sort().join('+'), { ids: x.ids.map(text), name: text(x.name) }])); await merkeListe('favoriten', [...alt.values()]); }
+    await lese(); if (bereich === 'heute') neuerVorschlag(); $('sicherungsfenster').close(); melde(neu.length + ' Teile geladen');
+  } catch (x) { melde('Diese Datei ist keine gültige Sicherung. Es wurde nichts geändert.'); }
+};
+
+/* ---------- Regeln fuer Outfits (Stand 27.12.2026, bei neuen Versionen erweitern) ----------
+   form: 1 = sportlich, 5 = Business. Ziel ist lässig mit leichtem Business-Einschlag. */
+const FORM = { 'Basic': 2.5, 'Oversize': 2, 'Longsleeve': 2.5, 'Poloshirt': 3.2, 'Freizeithemd': 3.2, 'Businesshemd': 4.5, 'Flanellhemd': 2.5, 'Kurzarmhemd': 3, 'Overshirt': 3,
+  'Hoodie': 1.8, 'Troyer': 3, 'Sweatshirt': 2.2, 'Strickpullover': 3.3, 'Sweatjacke': 1.8, 'Cardigan': 3.3, 'Jeans': 2.5, 'Chino': 3.2, 'Stoffhose': 3.6, 'Cargohose': 2, 'Jogginghose': 1.2,
+  'Jeansshorts': 2, 'Chinoshorts': 2.6, 'Cargoshorts': 1.8, 'Sportshorts': 1.2, 'Sneaker': 2.5, 'Boots': 3, 'Lederschuhe': 4.3, 'Sportschuhe': 1.3, 'Sandalen': 1.6 };
+const ANLAESSE = { 'Alltag': 2.7, 'Ausgehen': 3.5 };
+/* Bis 0.6 gab es Uni / Arbeit und Freizeit. Uni kommt zurück, wenn mehr Teile da sind. */
+const anlassNeu = (a) => ANLAESSE[a] ? a : 'Alltag';
+const DUNKEL = ['Schwarz', 'Navy', 'Graublau', 'Dunkelgrau', 'Dunkelgrün', 'Dunkelbraun', 'Bordeaux'];
+const WEIT = ['Oversize', 'Cargohose', 'Jogginghose', 'Cargoshorts'];
+const FAMILIE = { 'Schwarz': 'Schwarz', 'Dunkelgrau': 'Grau', 'Grau': 'Grau', 'Hellgrau': 'Grau', 'Weiß': 'Weiß', 'Creme': 'Weiß', 'Beige': 'Braun', 'Braun': 'Braun', 'Dunkelbraun': 'Braun', 'Oliv': 'Grün', 'Dunkelgrün': 'Grün',
+  'Grün': 'Grün', 'Hellgrün': 'Grün', 'Türkis': 'Türkis', 'Hellblau': 'Blau', 'Blau': 'Blau', 'Navy': 'Blau', 'Jeansblau': 'Blau', 'Graublau': 'Blau', 'Lila': 'Lila', 'Flieder': 'Lila', 'Rosa': 'Rosa', 'Rot': 'Rot', 'Bordeaux': 'Rot', 'Orange': 'Orange', 'Gelb': 'Gelb', 'Bunt': 'Bunt' };
+const KRAEFTIG = ['Grün', 'Türkis', 'Blau', 'Lila', 'Rosa', 'Rot', 'Orange', 'Gelb', 'Bunt'];
+const HELLE_SCHUHE = ['Weiß', 'Creme', 'Hellgrau', 'Beige', 'Hellblau', 'Hellgrün', 'Flieder', 'Rosa', 'Gelb'];
+const PAUSE = { 'T-Shirt': 5, 'Hemd': 5, 'Pullover': 5, 'Hose': 2, 'Kurze Hose': 2 };
+const MUTIG_JEDER = 3;
+/* Farbe zeigen: Stufe 1 ist der sanfte Einstieg, Stufe 2 kommt öfter, sobald Farbe regelmäßig getragen wird */
+const FARBSTUFE = { 'Blau': 1, 'Grün': 1, 'Türkis': 1, 'Bordeaux': 1, 'Rot': 2, 'Rosa': 2, 'Orange': 2, 'Gelb': 2, 'Lila': 2, 'Bunt': 2 };
+const BLASS = ['Weiß', 'Creme', 'Hellgrau', 'Beige', 'Hellblau', 'Hellgrün', 'Flieder'];
+const farbeGeuebt = () => protokoll.filter((p) => tageSeit(p.tag) <= 60 && p.ids.some((id) => { const t = teile.find((x) => x.id === id); return t && ['T-Shirt', 'Hemd', 'Pullover'].includes(t.kategorie) && FARBSTUFE[t.farbe]; })).length >= 3;
+/* Was am Kragen herausschaut. Zum Strickpullover mit Kragen gehört ein T-Shirt, unter den Troyer darf ein Poloshirt. */
+const poloDrunter = (o) => !!(o.schicht && o.shirt && o.schicht.kategorie === 'Pullover' && !offenGetragen(o.schicht) && o.shirt.art === 'Poloshirt');
+const zweiKragen = (o) => poloDrunter(o) && (o.schicht.art === 'Strickpullover' || /kragen/i.test(o.schicht.merkmal || ''));
+const UHR_ANTEIL = { 'Alltag': 1 / 3, 'Ausgehen': 2 / 3 };
+
+let bereich = 'schrank', anlass = 'Alltag', hosenart = 'Hose', outfit = null, zaehler = 0, gezeigt = new Set(), gedreht = new Set();
+const tagText = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const tageSeit = (tag) => Math.round((new Date(tagText() + 'T12:00') - new Date(tag + 'T12:00')) / 864e5);
+const zuletzt = (id) => { const t = protokoll.filter((p) => p.ids.includes(id)).map((p) => tageSeit(p.tag)).filter((n) => n >= 0); return t.length ? Math.min(...t) : null; };
+const pauseNoch = (t) => { const z = zuletzt(t.id), p = PAUSE[t.kategorie] || 0; return z === null ? 0 : Math.max(0, p - z); };
+const kern = (o) => [o.shirt, o.schicht, o.hose, o.schuhe].filter(Boolean);
+const alleIds = (o) => [...kern(o), ...o.extras].map((t) => t.id);
+const kernSchluessel = (o) => kern(o).map((t) => t.id).sort().join('+');
+const blickfang = (t) => t.farbe === 'Bunt' || /print|muster|gestreift|streifen|kariert|karo|motiv|blumen/i.test(t.merkmal || '');
+/* Was man sieht: Ein Pullover verdeckt das Shirt, ein Hemd oder eine Jacke zum Öffnen nicht. */
+const offenGetragen = (t) => t.kategorie === 'Hemd' || ['Sweatjacke', 'Cardigan'].includes(t.art);
+const sichtbar = (o) => [o.schicht && !offenGetragen(o.schicht) ? null : o.shirt, o.schicht, o.hose, o.schuhe, ...o.extras].filter(Boolean);
+function pruefe(o) {
+  const s = sichtbar(o), farben = [...new Set(s.filter((t) => !(t.kategorie === 'Accessoire' && ['Schwarz', 'Grau', 'Weiß'].includes(FAMILIE[t.farbe]))).map((t) => FAMILIE[t.farbe] || t.farbe))], hingucker = s.filter(blickfang).length, mut = [], oben = s.filter((t) => ['T-Shirt', 'Hemd', 'Pullover'].includes(t.kategorie));
+  let punkte = 0, geht = true;
+  if (farben.length > 3) { geht = false; punkte -= 6 * (farben.length - 3); }
+  if (hingucker > 1) { geht = false; punkte -= 6; }
+  const hf = o.hose && FAMILIE[o.hose.farbe], braun = (t) => t.farbe === 'Braun' || t.farbe === 'Dunkelbraun';
+  if (oben.some((t) => (t.farbe === 'Schwarz' && o.hose && braun(o.hose)) || (hf === 'Schwarz' && braun(t)))) mut.push('Schwarz mit Braun');
+  if (oben.some((t) => (t.farbe === 'Schwarz' && o.hose.farbe === 'Navy') || (t.farbe === 'Navy' && o.hose.farbe === 'Schwarz'))) mut.push('Navy mit Schwarz');
+  const kraeftig = new Set(s.filter((t) => KRAEFTIG.includes(t.farbe)).map((t) => FAMILIE[t.farbe]));
+  if (kraeftig.size > 1) mut.push('zwei kräftige Farben');
+  const formen = kern(o).filter((t) => s.includes(t)).map((t) => FORM[t.art] || 2.5), mittel = formen.reduce((a, b) => a + b, 0) / formen.length;
+  if (Math.max(...formen) - Math.min(...formen) >= 1.9) mut.push('schick trifft sportlich');
+  if (o.shirt && s.includes(o.shirt) && WEIT.includes(o.shirt.art) && WEIT.includes(o.hose.art)) mut.push('weit zu weit');
+  if (poloDrunter(o)) {
+    const f = o.shirt.farbe, gleich = FAMILIE[f] === FAMILIE[o.schicht.farbe];
+    if (FARBSTUFE[f] && !gleich) mut.push('Farbe am Kragen: ' + f);
+    else if (!gleich && f !== 'Schwarz' && !BLASS.includes(f)) punkte -= 1;
+    if (zweiKragen(o)) punkte -= 6;
+  }
+  if (mut.length > 2) { geht = false; punkte -= 4; }
+  punkte -= Math.abs(mittel - ANLAESSE[anlass]) * 3 + mut.length;
+  const aussen = o.schicht || o.shirt, grob = /fleece|teddy/i.test(aussen.merkmal || '') || ['Hoodie', 'Sweatjacke', 'Sweatshirt'].includes(aussen.art);
+  if (anlass === 'Ausgehen') punkte += (DUNKEL.includes(aussen.farbe) ? 1.2 : 0) - (grob ? 0.8 : 0) + (aussen.kategorie === 'Hemd' ? 1 : 0);
+  else punkte -= (aussen.art === 'Poloshirt' ? 0.8 : 0);
+  /* Ton in Ton nur in Schwarz, Jeans ausgenommen */
+  if (o.hose && o.hose.art !== 'Jeans' && FAMILIE[aussen.farbe] === hf && hf !== 'Schwarz') punkte -= 4;
+  /* Sehr helle Töne lieber unter etwas Dunklem als direkt am Gesicht */
+  if (['Weiß', 'Creme'].includes(aussen.farbe)) punkte -= 2; else if (BLASS.includes(aussen.farbe)) punkte -= 0.7;
+  if (o.schicht && DUNKEL.includes(o.schicht.farbe) && BLASS.includes(o.shirt.farbe)) punkte += 0.7;
+  const stufe = FARBSTUFE[aussen.farbe]; if (stufe) { mut.push('zeigt Farbe: ' + aussen.farbe); punkte += 1.5 - (stufe === 2 && !farbeGeuebt() ? 1 : 0); }
+  const warum = [farben.length > 3 ? 'mehr als drei Farben' : '', hingucker > 1 ? 'zwei auffällige Teile' : '', mut.length > 2 ? mut.join(', ') : ''].filter(Boolean).join(', ');
+  return { geht, mut, farben, punkte, warum };
+}
+const sockeZu = (schuh) => SOCKEN[HELLE_SCHUHE.includes(schuh.farbe) ? 1 : 0];
+function abgelehnt(o) {
+  const k = kernSchluessel(o); if (bewertungen.some((b) => !b.gut && b.anlass === anlass && b.ids.slice().sort().join('+') === k)) return true;
+  /* Zwei Teile, die dreimal zusammen abgelehnt und nie gelobt wurden, kommen nicht mehr zusammen */
+  const genug = (t) => teile.filter((x) => x.kategorie === t.kategorie).length > 2; /* nur wenn es Ausweichteile gibt */
+  const ids = sichtbar({ ...o, extras: [] }).filter(genug).map((t) => t.id);
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const mit = bewertungen.filter((b) => b.ids.includes(ids[i]) && b.ids.includes(ids[j])); if (mit.length > 2 && !mit.some((b) => b.gut) && !favoriten.some((f) => f.ids.includes(ids[i]) && f.ids.includes(ids[j]))) return true;
+  }
+  return false;
+}
+const zeigZahl = () => { try { return JSON.parse(merke('gezeigt') || '{}') || {}; } catch (e) { return {}; } };
+function zaehleGezeigt(o) { const z = zeigZahl(), n = {}; teile.forEach((t) => { if (z[t.id]) n[t.id] = z[t.id]; }); kern(o).forEach((t) => { n[t.id] = (n[t.id] || 0) + 1; }); merke('gezeigt', JSON.stringify(n)); }
+function vorsprung() { /* wie viel öfter als das seltenste Teil der Kategorie wurde es gezeigt? */
+  const z = zeigZahl(), min = {}; teile.forEach((t) => { min[t.kategorie] = Math.min(min[t.kategorie] ?? Infinity, z[t.id] || 0); });
+  return new Map(teile.map((t) => [t.id, Math.min(4, (z[t.id] || 0) - min[t.kategorie])]));
+}
+const mische = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function vorrat(kategorien) { const alle = teile.filter((t) => kategorien.includes(t.kategorie)), frei = alle.filter((t) => !pauseNoch(t)); return frei.length ? frei : alle; }
+function extrasZu(o) {
+  const f = festesTeil(), dazu = f && f.kategorie === 'Accessoire' ? [f] : [];
+  if (Math.random() < UHR_ANTEIL[anlass]) for (const t of mische(teile.filter((x) => x.kategorie === 'Accessoire'))) {
+    if (dazu.length > 1 || dazu.some((d) => d.art === t.art)) continue;
+    const p = pruefe({ ...o, extras: [...dazu, t] }); if (p.geht && p.mut.length <= pruefe({ ...o, extras: dazu }).mut.length) dazu.push(t);
+  }
+  return dazu;
+}
+const fehlende = () => { const f = []; if (!teile.some((t) => t.kategorie === 'T-Shirt')) f.push('ein T-Shirt'); if (!teile.some((t) => /Hose$/.test(t.kategorie))) f.push('eine Hose'); if (!teile.some((t) => t.kategorie === 'Schuhe')) f.push('ein Paar Schuhe'); return f; };
+function neuerVorschlag() {
+  gelupft = false; gedreht = new Set(); if (fehlende().length) { outfit = null; return zeigeHeute(); }
+  const f = festesTeil(), ist = (...k) => f && k.includes(f.kategorie); if (ist('Hose', 'Kurze Hose')) hosenart = f.kategorie;
+  if (!teile.some((t) => t.kategorie === hosenart)) hosenart = hosenart === 'Hose' ? 'Kurze Hose' : 'Hose';
+  const sh = ist('T-Shirt') ? [f] : vorrat(['T-Shirt']), sc = ist('Pullover', 'Hemd') ? [f] : [null, ...vorrat(['Pullover', 'Hemd'])], ho = ist(hosenart) ? [f] : vorrat([hosenart]), su = ist('Schuhe') ? [f] : vorrat(['Schuhe']), liste = [], menge = sh.length * sc.length * ho.length * su.length;
+  const baue = (a, b, c, d) => liste.push({ shirt: a, schicht: b, hose: c, schuhe: d, extras: ist('Accessoire') ? [f] : [] });
+  if (menge <= 3000) for (const a of sh) for (const b of sc) for (const c of ho) for (const d of su) baue(a, b, c, d);
+  else { const z = (l) => l[Math.floor(Math.random() * l.length)]; for (let i = 0; i < 3000; i++) baue(z(sh), !ist('Pullover', 'Hemd') && Math.random() < 0.45 ? null : z(sc), z(ho), z(su)); }
+  /* Zwei Kragen übereinander nur, wenn gerade kein T-Shirt frei ist */
+  if (!ist('T-Shirt') && sh.some((t) => t.art !== 'Poloshirt')) { const ohne = liste.filter((o) => !zweiKragen(o)); if (ohne.some((o) => !abgelehnt(o))) liste.splice(0, liste.length, ...ohne); }
+  const getragen = new Set(protokoll.map(ausEintrag).filter(Boolean).map(kernSchluessel));
+  const vor = vorsprung();
+  const wert = (o) => { const p = pruefe(o); return { o, p, w: p.punkte + (ist('T-Shirt') && o.schicht ? -1.5 : 0) + Math.random() * 3 - (zuletztOben.includes((o.schicht || o.shirt).id) ? 4 : 0) - kern(o).reduce((a, t) => a + (t.id === fest ? 0 : vor.get(t.id) || 0), 0) - (getragen.has(kernSchluessel(o)) ? 3 : 0) - kern(o).reduce((s, t) => { const z = zuletzt(t.id); return s + (z !== null && z < 14 ? 0.4 : 0); }, 0) }; };
+  const alle = liste.filter((o) => !abgelehnt(o)).map(wert); let gut = alle.filter((x) => x.p.geht); const notfall = !gut.length; if (notfall) gut = alle;
+  if (!gut.length && f) { fest = null; neuerVorschlag(); return melde('Mit diesem Teil hast du alle Kombinationen abgelehnt. Das Schloss ist wieder offen.'); }
+  if (!gut.length) { outfit = null; return zeigeHeute('Alle Kombinationen für diesen Anlass sind abgelehnt. Trag neue Teile ein oder wechsle den Anlass.'); }
+  let neu = gut.filter((x) => !gezeigt.has(kernSchluessel(x.o))); const vonVorn = !neu.length; if (vonVorn) { const jetzt = outfit && kernSchluessel(outfit); gezeigt.clear(); neu = gut.filter((x) => kernSchluessel(x.o) !== jetzt); if (!neu.length) neu = gut; }
+  zaehler++; const mutig = zaehler % MUTIG_JEDER === 0, passend = neu.filter((x) => (x.p.mut.length > 0) === mutig);
+  const wahl = (passend.length ? passend : neu).sort((a, b) => b.w - a.w)[0].o;
+  wahl.extras = extrasZu(wahl); wahl.socken = sockeZu(wahl.schuhe); outfit = wahl; gezeigt.add(kernSchluessel(wahl)); zaehleGezeigt(wahl); zuletztOben = [(wahl.schicht || wahl.shirt).id, ...zuletztOben].slice(0, 4); zeigeHeute();
+  if (vonVorn && zaehler > 1) melde('Du hast alle passenden Kombinationen gesehen, es geht von vorn los.');
+}
+/* Tauschen: das nächste Teil in der Reihenfolge, wie gut es zum Rest passt */
+function passtDazu(platz, t) { /* für das Plus */
+  const p = pruefe(platz === 'extras' ? { ...outfit, extras: [...outfit.extras, t] } : { ...outfit, extras: [], [platz]: t }); return p.geht && (platz !== 'extras' || p.mut.length <= pruefe(outfit).mut.length);
+}
+const freieExtras = () => teile.filter((t) => t.kategorie === 'Accessoire' && !outfit.extras.some((x) => x.id === t.id || x.art === t.art));
+function tausche(platz, i, trotzdem) {
+  const alt = platz === 'extras' ? outfit.extras[i] : outfit[platz];
+  const kat = { shirt: ['T-Shirt'], schicht: ['Pullover', 'Hemd'], hose: ['Hose', 'Kurze Hose'], schuhe: ['Schuhe'], extras: ['Accessoire'] }[platz];
+  const mit = (t) => { const e = [...outfit.extras]; if (platz === 'extras') { if (i === undefined) e.push(t); else e[i] = t; return { ...outfit, extras: e }; } return { ...outfit, [platz]: t }; };
+  const reihe = teile.filter((t) => kat.includes(t.kategorie) && !(platz === 'extras' && outfit.extras.some((x, n) => n !== i && (x.id === t.id || x.art === t.art))) && (alt || trotzdem || passtDazu(platz, t)))
+    .map((t) => { const p = pruefe(mit(t)); return { t, geht: p.geht, w: p.punkte - (pauseNoch(t) ? 2 : 0) }; }).sort((a, b) => b.geht - a.geht || b.w - a.w || (a.t.id < b.t.id ? -1 : 1)).map((x) => x.t);
+  if (!reihe.length) return melde(platz === 'extras' ? 'Dafür hast du noch nichts Passendes.' : 'Dafür ist noch kein Teil im Schrank.');
+  if (alt && reihe.length === 1 && reihe[0].id === alt.id) return melde('Dafür hast du noch kein anderes Teil.');
+  tauschliste[platz + (i ?? '')] ??= []; const gesehen = tauschliste[platz + (i ?? '')]; if (alt && !gesehen.includes(alt.id)) gesehen.push(alt.id);
+  let t = reihe.find((x) => !gesehen.includes(x.id)); if (!t) { gesehen.length = 0; if (alt) gesehen.push(alt.id); t = reihe.find((x) => !alt || x.id !== alt.id); }
+  gesehen.push(t.id); outfit = mit(t); if (platz === 'schicht') gelupft = false; if (platz === 'shirt' && outfit.schicht) gelupft = true; if (platz === 'schuhe') outfit.socken = sockeZu(t); zeigeHeute();
+}
+let fest = null; /* id des Teils, um das herum vorgeschlagen wird */
+const festesTeil = () => teile.find((t) => t.id === fest) || null;
+let tauschliste = {}, zuletztOben = []; /* damit nicht mehrmals hintereinander dasselbe Oberteil kommt */
+const heuteEintrag = () => protokoll.find((p) => p.tag === tagText());
+function ausEintrag(p) {
+  const f = (k) => teile.find((t) => p.ids.includes(t.id) && k.includes(t.kategorie)) || null, o = { shirt: f(['T-Shirt']), schicht: f(['Pullover', 'Hemd']), hose: f(['Hose', 'Kurze Hose']), schuhe: f(['Schuhe']), extras: teile.filter((t) => p.ids.includes(t.id) && t.kategorie === 'Accessoire') };
+  if (!o.shirt || !o.hose || !o.schuhe) return null; o.socken = SOCKEN.find((x) => p.ids.includes(x.id)) || sockeZu(o.schuhe); return o;
+}
+function pruefeOutfit() { /* nach Änderungen im Schrank: Teile auffrischen */
+  if (bereich === 'favoriten') zeigeFavoriten();
+  if (fest && !festesTeil()) fest = null;
+  if (!outfit) return; const neu = ausEintrag({ ids: [...alleIds(outfit), outfit.socken.id] }); outfit = neu; if (bereich === 'heute') neu ? zeigeHeute() : neuerVorschlag();
+}
+/* Outfit im echten Groessenverhaeltnis, Masse in Zentimetern */
+const HOEHE = { 'T-Shirt': 74, 'Pullover': 77, 'Hemd': 80, 'Hose': 99, 'Kurze Hose': 52 };
+const bildVon = (t) => urls.get(t.id + (gedreht.has(t.id) && urls.has(t.id + '#2') ? '#2' : '')) || '';
+/* Misst Saum und Hosenbund im Bild, damit die Hose nicht breiter ist als das Oberteil darüber */
+const masse = new Map();
+function messe(t) {
+  const src = bildVon(t), k = masse.get(src); if (k) return k.wert; if (!src) return null;
+  const e = { wert: null }; masse.set(src, e);
+  ladeBild(src).then((i) => {
+    const h = 200, b = Math.max(1, Math.round(h * i.naturalWidth / i.naturalHeight)), c = leinwand(b, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, b, h);
+    const d = x.getImageData(0, 0, b, h).data, voll = (s, y) => d[(y * b + s) * 4 + 3] > 120;
+    const lauf = (y) => { const m = b >> 1; if (!voll(m, y)) return null; let l = m, r = m; while (l > 0 && voll(l - 1, y)) l--; while (r < b - 1 && voll(r + 1, y)) r++; return [l / h, (r + 1) / h]; };
+    const suche = (von, bis, besser) => { let w = null; for (let y = Math.round(h * von); y < h * bis; y++) { const n = lauf(y); if (n && (!w || besser(n[1] - n[0], w[1] - w[0]))) w = n; } return w; };
+    e.wert = { breite: b / h, saum: suche(0.84, 0.93, (a, z) => a < z), bund: suche(0.02, 0.22, (a, z) => a > z) };
+    if (bereich === 'heute' && outfit) zeigeFigur(outfit); if (bereich === 'favoriten') frischeFiguren();
+  }).catch(() => {});
+  return null;
+}
+const lupfe = () => { gelupft = !gelupft; };
+let gelupft = false; /* true: Oberteil liegt klein daneben, das Darunter ist groß zu sehen */
+function zeigeFigur(o) { $('figur').replaceChildren(...(o ? [baueFigur(o, gelupft, true)] : [])); }
+function baueFigur(o, gelupft, aktiv) {
+  const ns = 'http://www.w3.org/2000/svg', v = document.createElementNS(ns, 'svg'); v.setAttribute('viewBox', '0 0 128 166'); v.setAttribute('role', 'group');
+  v.setAttribute('aria-label', 'Outfit: ' + [...kern(o), ...o.extras].map((t) => titel(t) + ' ' + t.farbe).join(', '));
+  const lege = (t, x, y, b, h, lage) => { const i = document.createElementNS(ns, 'image'); i.setAttribute('href', bildVon(t)); for (const [k, w] of Object.entries({ x, y, width: b, height: h })) i.setAttribute(k, w); i.setAttribute('preserveAspectRatio', lage); v.append(i); return i; };
+  const gross = o.schicht && !gelupft ? o.schicht : o.shirt, klein = o.schicht && (gelupft ? o.schicht : o.shirt), ho = HOEHE[gross.kategorie], hh = HOEHE[o.hose.kategorie], bund = ho - 15, mitte = 44;
+  const mo = messe(gross), mh = messe(o.hose); let f = 1, x = mh ? mitte : mitte - 30;
+  if (mo && mo.saum && mh && mh.bund) {
+    const saum = (mo.saum[1] - mo.saum[0]) * ho, hueft = (mh.bund[1] - mh.bund[0]) * hh; f = Math.max(0.84, Math.min(1, saum * 0.98 / hueft));
+    const saumMitte = mitte + ((mo.saum[0] + mo.saum[1]) / 2 - mo.breite / 2) * ho, bundMitte = ((mh.bund[0] + mh.bund[1]) / 2 - mh.breite / 2) * hh * f; x = saumMitte - bundMitte;
+  }
+  mh ? lege(o.hose, f === 1 && !(mo && mo.saum) ? mitte - mh.breite * hh / 2 : x - mh.breite * hh * f / 2, bund, mh.breite * hh * f, hh, 'none') : lege(o.hose, x, bund, 60, hh, 'xMidYMin'); const g = lege(gross, 2, 0, 84, ho, 'xMidYMin');
+  if (klein) {
+    const k = lege(klein, 91, 0, 34, 36, 'xMidYMid'); if (aktiv) {
+    const z = document.createElementNS(ns, 'g'); z.setAttribute('transform', 'translate(119 32)'); z.setAttribute('fill', 'none'); z.setAttribute('stroke', '#1a1a1a'); z.setAttribute('stroke-width', '2.4'); z.setAttribute('stroke-linecap', 'round'); z.setAttribute('stroke-linejoin', 'round');
+    z.innerHTML = '<circle r="4" fill="#fff" stroke="none"/><path transform="scale(.23) translate(-12 -12)" d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>'; v.append(z);
+    const tu = () => { lupfe(); zeigeFigur(outfit); };
+    for (const e of [g, k, z]) e.addEventListener('click', tu);
+    k.setAttribute('role', 'button'); k.setAttribute('tabindex', '0'); k.setAttribute('aria-label', gelupft ? titel(o.schicht) + ' wieder anziehen' : titel(o.shirt) + ' darunter zeigen'); g.style.cursor = z.style.cursor = 'pointer';
+    k.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tu(); const n = document.querySelector('#figur [role=button]'); if (n) n.focus(); } });
+    }
+  }
+  o.extras.forEach((t, n) => klein ? lege(t, 94, 41 + n * 21, 28, 19, 'xMidYMid') : lege(t, 92, 8 + n * 26, 32, 22, 'xMidYMid'));
+  const s = sockenbild(o.socken.hex); s.removeAttribute('style'); for (const [k, w] of Object.entries({ x: 94, y: 105, width: 28, height: 23 })) s.setAttribute(k, w); v.append(s);
+  lege(o.schuhe, 90, 134, 36, 28, 'xMidYMax'); return v;
+}
+function reihe(t, tasten) {
+  const k = neuesElement('div'); k.className = 'reihe'; let schau; const socke = t.kategorie === 'Socken', zwei = urls.has(t.id + '#2');
+  if (socke) { schau = neuesElement('div'); schau.append(sockenbild(t.hex)); }
+  else {
+    schau = neuesElement(zwei ? 'button' : 'div'); const i = new Image(); i.src = bildVon(t); i.alt = ''; schau.append(i);
+    if (zwei) {
+      schau.type = 'button'; schau.title = 'Umdrehen'; schau.setAttribute('aria-label', titel(t) + ' umdrehen'); const z = neuesElement('i'); z.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>'; schau.append(z);
+      schau.onclick = () => { gedreht.has(t.id) ? gedreht.delete(t.id) : gedreht.add(t.id); zeigeHeute(); };
+    }
+  }
+  schau.className = 'schau'; const n = neuesElement('span', (socke ? 'Socken' : titel(t)) + ', ' + t.farbe), b = neuesElement('div'); n.className = 'name'; b.className = 'knoepfe';
+  if (t.id === fest) tasten = [['Fest', titel(t) + ' ist fest, lösen', () => { fest = null; gezeigt.clear(); zeigeHeute(); }]];
+  tasten.forEach(([text, label, tu]) => { const x = neuesElement('button', text); x.type = 'button'; x.setAttribute('aria-label', label); x.onclick = tu;
+    if (text === 'Fest') { x.className = 'schloss'; x.title = 'Tippen zum Lösen'; x.insertAdjacentHTML('afterbegin', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'); }
+    b.append(x); });
+  k.append(schau, n, b); return k;
+}
+function plus(text, tu) { const k = neuesElement('button', '+ ' + text); k.type = 'button'; k.className = 'dazu'; k.onclick = tu; return k; }
+function dazu(platz, text, nichts) {
+  const kat = platz === 'extras' ? freieExtras() : teile.filter((t) => ['Pullover', 'Hemd'].includes(t.kategorie)); if (!kat.length) return [];
+  if (kat.some((t) => passtDazu(platz, t))) return [plus(text, () => tausche(platz))];
+  const k = neuesElement('div'), b = neuesElement('button', 'Trotzdem zeigen'); k.className = 'nichts'; b.type = 'button'; b.onclick = () => tausche(platz, undefined, true); k.append(neuesElement('span', nichts), b); return [k];
+}
+const nurUhren = (l) => l.every((t) => t.art === 'Uhr');
+function zeigeHeute(hinweis) {
+  const knopf = (box, namen, an, tu) => $(box).replaceChildren(...namen.map(([wert, text]) => { const b = neuesElement('button', text); b.type = 'button'; b.setAttribute('aria-pressed', String(wert === an)); b.onclick = () => tu(wert); return b; }));
+  knopf('anlass', Object.keys(ANLAESSE).map((a) => [a, a]), anlass, (a) => { if (a === anlass) return; anlass = a; gezeigt.clear(); tauschliste = {}; neuerVorschlag(); });
+  $('hosenwahl').hidden = !(teile.some((t) => t.kategorie === 'Hose') && teile.some((t) => t.kategorie === 'Kurze Hose'));
+  knopf('hosenwahl', [['Hose', 'Lang'], ['Kurze Hose', 'Kurz']], hosenart, (h) => { if (h === hosenart) return; hosenart = h; const f = festesTeil(); if (f && /Hose$/.test(f.kategorie)) fest = null; gezeigt.clear(); tauschliste = {}; neuerVorschlag(); });
+  ['merken', 'schlecht', 'trage', 'marke-mut', 'figur'].forEach((i) => { $(i).hidden = !outfit; }); $('naechster').hidden = !!fehlende().length;
+  zeigeFigur(outfit);
+  if (!outfit) {
+    const f = fehlende(); $('grundtext').textContent = hinweis || (f.length ? 'Für ein ganzes Outfit fehlt dir noch: ' + f.join(', ') + '.' : ''); $('outfit').replaceChildren(...(f.length ? [plus('Teil eintragen', () => { gehe('schrank'); $('neu').click(); })] : [])); return;
+  }
+  const p = pruefe(outfit), o = outfit, e = heuteEintrag(), an = e && e.ids.slice().sort().join() === [...alleIds(o), o.socken.id].sort().join(), ruht = kern(o).filter(pauseNoch);
+  $('marke-mut').className = p.mut.length || !p.geht ? 'mutig' : ''; $('marke-mut').textContent = !p.geht ? 'Passt weniger gut' : p.mut.length ? 'Mutig' : 'Stimmig';
+  $('grundtext').textContent = [!p.geht ? p.warum : p.mut.length ? p.mut.join(', ') : [...new Set(sichtbar(outfit).filter((t) => t.kategorie !== 'Accessoire').map((t) => t.farbe))].join(', '), ruht.length && !an ? 'Eigentlich in Pause: ' + ruht.map(titel).join(', ') : ''].filter(Boolean).join('. ');
+  const T = (platz, t, i) => ['Tauschen', titel(t) + ' tauschen', () => tausche(platz, i)], W = (t, tu) => ['Weg', titel(t) + ' weglassen', () => { tu(); zeigeHeute(); }];
+  const k = [o.schicht ? reihe(o.schicht, [T('schicht', o.schicht), W(o.schicht, () => { outfit = { ...o, schicht: null }; })])   : dazu('schicht', 'Pullover oder Hemd', 'Kein passender Pullover')[0],
+    reihe(o.shirt, [T('shirt', o.shirt)]), reihe(o.hose, [T('hose', o.hose)]), reihe(o.schuhe, [T('schuhe', o.schuhe)]),
+    reihe(o.socken, [['Tauschen', 'Socken tauschen', () => { outfit = { ...o, socken: SOCKEN.find((x) => x !== o.socken) }; zeigeHeute(); }]]),
+    ...o.extras.map((t, i) => reihe(t, [T('extras', t, i), W(t, () => { outfit = { ...o, extras: o.extras.filter((x) => x !== t) }; })]))];
+  const uhren = nurUhren(freieExtras()); k.push(...dazu('extras', uhren ? 'Uhr' : 'Accessoire', uhren ? 'Keine passende Uhr' : 'Kein passendes Accessoire'));
+  $('outfit').replaceChildren(...k.filter(Boolean));
+  const b = bewertungen.find((x) => x.anlass === anlass && x.ids.slice().sort().join('+') === kernSchluessel(o));
+  const f = istFavorit(o); $('merken').setAttribute('aria-pressed', String(!!f)); $('merken').textContent = f ? 'Gemerkt' : 'Merken'; $('schlecht').setAttribute('aria-pressed', String(!!b && !b.gut));
+  $('trage').textContent = an ? 'Eingetragen, rückgängig?' : 'Trage ich heute'; $('trage').className = an ? '' : 'haupt';
+}
+async function bewerte(gut) {
+  const k = kernSchluessel(outfit), alt = bewertungen.find((x) => x.anlass === anlass && x.ids.slice().sort().join('+') === k), rest = bewertungen.filter((x) => x !== alt), weg = alt && alt.gut === gut;
+  const neu = weg ? rest : [...rest, { ids: kern(outfit).map((t) => t.id), gut, anlass }];
+  try { await merkeListe('bewertungen', neu); bewertungen = neu; zaehleAenderung(); zeige(); if (!gut && !weg) { melde('Kommt für „' + anlass + '“ nicht mehr'); neuerVorschlag(); } else zeigeHeute(); } catch (e) { melde('Das hat nicht geklappt.'); }
+}
+$('schlecht').onclick = () => bewerte(false);
+const idsVon = (o) => [...alleIds(o), o.socken.id], schluesselVon = (ids) => ids.slice().sort().join('+');
+const istFavorit = (o) => favoriten.find((f) => schluesselVon(f.ids) === schluesselVon(idsVon(o)));
+async function trageEin(o) {
+  const war = heuteEintrag(), ids = idsVon(o), gleich = war && schluesselVon(war.ids) === schluesselVon(ids), rest = protokoll.filter((p) => p !== war), neu = gleich ? rest : [...rest, { tag: tagText(), ids, anlass }];
+  try { await merkeListe('protokoll', neu); protokoll = neu; zaehleAenderung(); zeige(); melde(gleich ? 'Eintrag für heute gelöscht' : war ? 'Outfit für heute geändert' : 'Viel Spaß damit!'); } catch (e) { melde('Das hat nicht geklappt.'); }
+}
+$('trage').onclick = async () => { await trageEin(outfit); zeigeHeute(); };
+async function speichereFavoriten(neu, text) {
+  try { await merkeListe('favoriten', neu); favoriten = neu; zaehleAenderung(); zeige(); if (text) melde(text); return true; } catch (e) { melde('Das hat nicht geklappt.'); return false; }
+}
+$('merken').onclick = async () => { const f = istFavorit(outfit); await speichereFavoriten(f ? favoriten.filter((x) => x !== f) : [{ ids: idsVon(outfit), name: '' }, ...favoriten], f ? 'Nicht mehr gemerkt' : 'Liegt jetzt in den Favoriten'); zeigeHeute(); };
+let favFiguren = [];
+const frischeFiguren = () => favFiguren.forEach(([box, o]) => box.replaceChildren(baueFigur(o, false, false)));
+function zeigeFavoriten() {
+  favFiguren = []; const e = heuteEintrag(); $('favleer').hidden = favoriten.length > 0;
+  $('favgitter').replaceChildren(...favoriten.map((f) => {
+    const k = neuesElement('div'), o = ausEintrag(f), fehlt = f.ids.filter((i) => !teile.some((t) => t.id === i) && !SOCKEN.some((x) => x.id === i)).length; k.className = 'fav';
+    if (o) { const b = neuesElement('button'); b.type = 'button'; b.className = 'bild'; b.setAttribute('aria-label', 'In Heute öffnen'); b.title = 'In „Heute“ öffnen'; b.append(baueFigur(o, false, false)); favFiguren.push([b, o]); b.onclick = () => { gelupft = false; gedreht = new Set(); outfit = o; fest = null; tauschliste = {}; gehe('heute'); }; k.append(b); }
+    const n = neuesElement('input'); n.value = f.name; n.placeholder = 'Name (freiwillig)'; n.maxLength = 40; n.setAttribute('aria-label', 'Name des Outfits');
+    n.onchange = () => speichereFavoriten(favoriten.map((x) => schluesselVon(x.ids) === schluesselVon(f.ids) ? { ...x, name: n.value.trim() } : x)); n.onkeydown = (ev) => { if (ev.key === 'Enter') n.blur(); }; k.append(n);
+    if (fehlt) k.append(neuesElement('p', (fehlt === 1 ? 'Ein Teil ist' : fehlt + ' Teile sind') + ' nicht mehr im Schrank.'));
+    const p = neuesElement('div'), w = neuesElement('button', 'Entfernen'); p.className = 'paar';
+    if (o && !fehlt) { const an = e && schluesselVon(e.ids) === schluesselVon(f.ids), t = neuesElement('button', an ? 'Eingetragen' : 'Trage ich heute'); t.type = 'button'; t.className = an ? 'drin' : 'haupt'; t.onclick = async () => { await trageEin(o); if (!an) { outfit = o; gelupft = false; } zeigeFavoriten(); }; p.append(t); }
+    w.type = 'button'; w.className = 'weg'; w.onclick = async () => { await speichereFavoriten(favoriten.filter((x) => schluesselVon(x.ids) !== schluesselVon(f.ids)), 'Aus den Favoriten entfernt'); zeigeFavoriten(); }; p.append(w); k.append(p); return k;
+  }));
+}
+$('naechster').onclick = () => { tauschliste = {}; neuerVorschlag(); };
+function gehe(wohin) {
+  bereich = wohin;
+  for (const n of ['heute', 'schrank', 'favoriten']) { $(n).hidden = wohin !== n; wohin === n ? $('n-' + n).setAttribute('aria-current', 'page') : $('n-' + n).removeAttribute('aria-current'); }
+  if (wohin === 'heute') outfit ? zeigeHeute() : neuerVorschlag();
+  if (wohin === 'favoriten') zeigeFavoriten();
+}
+$('n-heute').onclick = () => gehe('heute'); $('n-favoriten').onclick = () => gehe('favoriten');
+$('a-zu').onclick = () => $('auswahl').close();
+$('a-bearbeiten').onclick = () => { $('auswahl').close(); bearbeite(gewaehlt); };
+$('a-outfit').onclick = () => { $('auswahl').close(); fest = gewaehlt.id; gezeigt.clear(); tauschliste = {}; outfit = null; gehe('heute'); };
+$('auswahl').addEventListener('click', (e) => { if (e.target === $('auswahl')) $('auswahl').close(); });
+$('m-sicherung').onclick = () => { zeige(); $('sicherungsfenster').showModal(); bereiteKopieVor(); }; $('s-zu').onclick = () => $('sicherungsfenster').close();
+$('sicherungsfenster').addEventListener('close', () => document.body.append($('meldung'))); $('n-schrank').onclick = () => { filter = filter === 'Papierkorb' ? 'Alle' : filter; zeige(); gehe('schrank'); };
+
+/* ---------- Bedienung ---------- */
+KATEGORIEN.forEach((k) => $('kategorie').add(new Option(k, k)));
+$('kategorie').add(new Option('Bitte wählen', ''), 0);
+Object.keys(FARBEN).forEach((k) => $('farbe').add(new Option(k, k))); $('farbe').add(new Option('Bitte wählen', ''), 0);
+$('neu').onclick = () => { warte = []; gesamt = 0; oeffne(null); };
+$('suche').oninput = zeige;
+$('ablage').onclick = () => $('bildwahl').click();
+$('ablage').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('bildwahl').click(); } };
+$('bildwahl').onchange = (e) => { const l = [...e.target.files]; e.target.value = ''; if (l.length) nimmDateien(l); };
+$('frei').onchange = () => { offen[offen.seite].frei = $('frei').checked; rechne(offen.seite); };
+$('staerke').oninput = () => { offen[offen.seite].staerke = +$('staerke').value; rechne(offen.seite); };
+$('s-vorn').onclick = () => wechsle('vorn'); $('s-hinten').onclick = () => wechsle('hinten');
+$('ohne').onclick = () => { offen.hinten = seiteLeer(); zeigeSeite(); };
+$('papierkorb').onclick = () => { filter = bereich === 'schrank' && filter === 'Papierkorb' ? 'Alle' : 'Papierkorb'; zeige(); gehe('schrank'); };
+$('farbe').onchange = () => { offen.farbeSelbst = true; zeigeName(); };
+$('kategorie').addEventListener('input', () => { zeigeArten(); if ($('kategorie').value === 'Accessoire' && !$('art').value) { $('art').value = 'Uhr'; zeigeName(); } });
+['kategorie', 'art', 'marke', 'merkmal'].forEach((i) => $(i).addEventListener('input', zeigeName));
+$('abbrechen').onclick = () => naechstes();
+$('dialog').addEventListener('close', () => { document.body.append($('meldung')); lauf++; offen = null; warte = []; });
+let tiefe = 0;
+addEventListener('dragenter', (e) => { e.preventDefault(); tiefe++; if (!$('dialog').open) document.body.classList.add('zieht'); });
+addEventListener('dragleave', () => { if (--tiefe <= 0) { tiefe = 0; document.body.classList.remove('zieht'); } });
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', (e) => { e.preventDefault(); tiefe = 0; document.body.classList.remove('zieht'); nimmDateien(e.dataTransfer.files); });
+/* ---------- Ohne Internet und neue Versionen (nur über die Internetadresse, nicht als lose Datei) ---------- */
+if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
+  const sw = navigator.serviceWorker, hatte = !!sw.controller; let neu = false, anmeldung = null;
+  const laden = () => location.reload();
+  sw.addEventListener('controllerchange', () => { if (!hatte) return melde('Bereit. Der Kleiderschrank startet jetzt auch ohne Internet.'); neu = true; $('neuversion').hidden = false; });
+  $('neuversion').onclick = laden;
+  sw.register('sw.js', { updateViaCache: 'none' }).then((a) => { anmeldung = a; }).catch(() => {});
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (neu && !document.querySelector('dialog[open]')) return laden();
+    if (anmeldung) anmeldung.update().catch(() => {});
+  });
+  $('einbau').hidden = !MOBIL || ALS_APP;
+}
+(async () => {
+  zeige(); gehe('schrank');
+  try { db = await oeffneDb(); await lese(); const e = heuteEintrag(); if (e) { outfit = ausEintrag(e); if (outfit && ANLAESSE[e.anlass]) anlass = e.anlass; } gehe(fehlende().length ? 'schrank' : 'heute'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
+  catch (e) { $('warnung').hidden = false; $('warnung').textContent = 'Der Schrank lässt sich nicht öffnen. Bitte nutze ein normales Safari-Fenster, kein privates, und immer die neueste Version der Datei.'; $('neu').disabled = $('allebilder').disabled = true; }
+})();
+</script>
+</body>
+</html>
