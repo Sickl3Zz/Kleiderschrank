@@ -1,11 +1,11 @@
 /* Kleiderschrank: legt das Programm auf dem Gerät ab, damit es ohne Internet startet. Fotos und Teile kommen hier nicht vor. */
-const VERSION = '0.12', FACH = 'kleiderschrank-' + VERSION;
+const VERSION = '0.26', FACH = 'kleiderschrank-' + VERSION;
 const DATEIEN = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const geholt = await Promise.all(DATEIEN.map((d) => fetch(d, { cache: 'reload' })));
   if (geholt.some((a) => !a.ok)) throw new Error('Datei fehlt');
   /* Erst übernehmen, wenn Programm und Version zusammenpassen, sonst beim nächsten Mal neu versuchen */
-  if (!(await geholt[0].clone().text()).includes('Testversion ' + VERSION + '<')) throw new Error('Version passt nicht');
+  if (!(await geholt[0].clone().text()).includes('id="version">' + VERSION + '<')) throw new Error('Version passt nicht');
   const c = await caches.open(FACH); await Promise.all(DATEIEN.map((d, i) => c.put(d, geholt[i])));
   await self.skipWaiting();
 })()));

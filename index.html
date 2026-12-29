@@ -21,6 +21,8 @@ body{margin:0;background:var(--grund);color:var(--text);font:16px/1.4 -apple-sys
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:0 18px;background:var(--knopf)}
 @media(hover:hover){button:hover{filter:brightness(.97)}}
+button{transition:transform .12s ease-out,filter .12s ease-out;-webkit-user-select:none;user-select:none}button:active:not(:disabled){filter:brightness(.9);transform:scale(.97)}.karte:active,.kachel:active,.skarte:active{transform:scale(.985)!important}
+@media(prefers-reduced-motion:reduce){button,button:active:not(:disabled),.karte:active,.kachel:active,.skarte:active{transition:none;transform:none!important}}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #7a9cc6;outline-offset:2px}
 .haupt{background:var(--akzent);color:#fff;font-weight:600}
@@ -31,7 +33,8 @@ nav .spaeter{color:var(--leise)}
 nav .spaeter small{display:block;font-size:13px}
 nav .unten{margin-top:auto;display:flex;flex-direction:column;gap:8px}
 nav .unten button{background:#fff;padding:0 10px;font-size:15px}
-nav .unten p{margin:0 4px;font-size:13px;color:var(--leise)}
+nav{z-index:8}.fusszeile{display:flex;align-items:center;justify-content:space-between}nav .unten .punkte{background:none;width:54px;padding:0}nav .unten .menue button{padding:0 18px;font-size:16px;background:none}.menue.hoch{top:auto;right:auto;left:0;bottom:52px}
+nav .unten p{white-space:nowrap;margin:0 16px 0 0;font-size:13px;color:var(--leise)}
 main{flex:1;min-width:0;padding:28px;display:flex;flex-direction:column;gap:20px}
 .kopf{display:flex;align-items:center;justify-content:space-between;gap:16px}
 h1{margin:0;font-size:30px;line-height:36px;font-weight:600;letter-spacing:-.02em}
@@ -69,19 +72,48 @@ section{display:flex;flex-direction:column;gap:20px;flex:1}
 #figur [role=button]{cursor:pointer}
 #figur [role=button]:focus-visible{outline:3px solid #7a9cc6}
 .leise{color:var(--leise)}
-#auswahl{width:min(400px,92vw);text-align:center}
+#auswahl{width:min(400px,92vw);text-align:center}#a-zu{position:absolute;top:30px;right:30px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
 .a-bild{background:var(--flaeche);border-radius:20px;padding:18px;margin-bottom:16px}.a-bild img{display:block;width:100%;height:240px;object-fit:contain}
 #a-info{margin:4px 0 18px}.a-tasten{display:flex;flex-direction:column;gap:8px}.a-tasten .haupt{min-height:52px}
-.reihe .knoepfe .schloss{background:var(--text);color:#fff;display:flex;align-items:center;gap:7px}
 #sicherungsfenster{width:min(560px,94vw)}
-#favgitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.fav{background:var(--flaeche);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.fav .bild{background:none;padding:0;height:300px;border-radius:14px}
-.fav .bild svg{width:100%;height:100%;display:block;pointer-events:none}
-.fav input{background:none;border-color:transparent;padding:0 10px;font-weight:600}.fav input:hover,.fav input:focus{background:#fff;border-color:var(--linie)}
-.fav .paar{display:flex;gap:8px}.fav .paar button{min-height:46px}.fav .paar .haupt,.fav .paar .drin{flex:1;padding:0 10px}.fav .weg{background:#fff}
-.fav p{margin:0;font-size:14px;color:var(--leise)}
-#favleer{border:2px dashed var(--linie);border-radius:20px;padding:56px 24px;text-align:center;color:var(--leise)}#favleer strong{display:block;color:var(--text);font-size:20px;margin-bottom:6px}
+#tag,#wahl{flex:none;height:calc(100dvh - 56px);min-height:540px}
+#tag{display:flex;flex-direction:column;align-items:center;gap:16px}#wahl{display:flex;flex-direction:column;gap:14px}
+.mitte{text-align:center;margin:0}#tagdatum{margin:4px 0 0;color:var(--leise)}
+.buehne{background:var(--flaeche);border-radius:28px;padding:22px;display:flex;align-items:center;justify-content:center;text-align:center}.buehne svg{width:100%;height:100%;display:block;pointer-events:none}
+#tagfigur{flex:1;min-height:0;width:min(640px,100%);position:relative}#tagfigur svg{position:absolute;inset:22px;width:calc(100% - 44px);height:calc(100% - 44px)}.tagtasten{display:flex;gap:12px}.tagtasten button{min-height:54px;padding:0 28px}
+.wischen{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:32px}.rund{width:92px;height:92px;border-radius:50%;padding:0;flex-shrink:0;display:flex;align-items:center;justify-content:center}#wnein{background:#fff;border:1px solid var(--linie)}
+#wbuehne{position:relative;height:100%;flex:0 1 510px;min-width:0}#wbuehne .buehne{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#wbuehne .stempel{position:absolute;top:24px;font-size:26px;font-weight:600;border-radius:14px;padding:6px 18px;opacity:0}.stempel.ja{left:24px;background:var(--akzent);color:#fff}.stempel.nein{right:24px;background:var(--text);color:#fff}
+#wbuehne .weg{z-index:2;pointer-events:none;transition:transform .26s ease-in,opacity .26s ease-in}
+@media(max-width:900px){.wischen{display:grid;grid-template:1fr auto/1fr 1fr;gap:18px}#wbuehne{grid-area:1/1/2/3;width:100%}.wischen .rund{grid-row:2;justify-self:center}}
+body.start nav{display:none}
+#start{flex:none;height:calc(100dvh - 56px);min-height:560px}#kacheln{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:16px}
+.kachel{height:auto;min-height:0;min-width:0;padding:20px 22px;border-radius:28px;background:var(--flaeche);text-align:left;display:flex;flex-direction:column}.kachel.gross{grid-row:1/3}#k-kombi img{opacity:.28;padding:10px 0}#k-kombi img:nth-child(2){opacity:1;background:#fff;border-radius:18px;outline:3px solid var(--akzent);outline-offset:-3px;padding:14px 8px}
+.kachel b{font-size:20px;font-weight:600;letter-spacing:-.01em}.kachel small{font-size:15px;color:var(--leise)}
+.kbild{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;position:relative}.kbild img{flex:1 1 0;min-width:0;height:100%;max-height:170px;object-fit:contain}.gross .kbild svg{position:absolute;inset:0;width:100%;height:100%}
+.knubbel{width:68px;height:68px;border-radius:50%;background:#fff;border:1px solid var(--linie);display:flex;align-items:center;justify-content:center}.knubbel.ja{background:var(--akzent);border-color:var(--akzent);color:#fff}
+.balkenbox{display:flex;align-items:flex-end;gap:12px}.balken{display:block;width:30px;border-radius:8px;background:var(--text);}.balken:first-child{background:var(--akzent)}
+#s-uebersicht,#s-selten{display:flex;flex-direction:column;gap:20px}#s-karten{display:grid;gap:16px}
+.skarte{height:auto;width:100%;padding:24px 26px;border-radius:28px;background:var(--flaeche);text-align:left;display:flex;flex-direction:column;gap:20px}.skarte .oben{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%}.skarte .oben b{font-size:20px;font-weight:600}.skarte .oben span{color:var(--leise);font-size:15px;white-space:nowrap}
+.skarte.fest{cursor:default}.farben{display:grid;grid-template-columns:92px 1fr;gap:18px 16px;width:100%;font-size:15px}.farben>b{font-weight:600;line-height:26px}.farben .bar{display:flex;gap:2px}.farben .bar span{flex:1 1 0;min-width:0;font-size:13px;color:var(--leise);white-space:nowrap;overflow:hidden}.farben i{display:block;height:26px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);margin-bottom:5px}.farben .namen{display:none;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--leise);padding-top:3px}.farben .namen span{display:flex;align-items:center;gap:6px;white-space:nowrap}.farben .namen i{width:12px;height:12px;border-radius:50%;margin:0}.farben .eng .bar span{font-size:0}.farben .eng .namen{display:flex}
+.skarte .teile{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;width:100%}.skarte .teile span{display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:600}.skarte img{width:100%;height:130px;object-fit:contain}
+#sliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}#sliste .karte{align-items:center;text-align:center}#sliste .karte img{height:130px}#sliste .karte b{font-weight:600}
+.kachel.flach{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;padding:12px 22px}.kachel.flach small{display:block}.kofferbilder{display:flex;gap:12px;height:56px}.kofferbilder img{height:100%;width:52px;object-fit:contain}#kacheln.mitkoffer{grid-template-rows:1fr 1fr 84px}
+#koffer{display:flex;flex-direction:column;gap:16px}#kliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.markiert .karte{cursor:pointer}.karte .haken{display:none}.karte{position:relative}.markiert .karte .haken{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:2px solid #a9a9a4;background:#fff;color:transparent;display:flex;align-items:center;justify-content:center}.karte .drin{position:absolute;top:14px;left:14px;color:var(--text);display:flex}
+.karte,.karte img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.karte img{pointer-events:none}
+.menuebox{position:relative;display:flex}.punkte{width:46px;padding:0;display:flex;align-items:center;justify-content:center}.menue{position:absolute;right:0;top:56px;background:#fff;border-radius:18px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.16);display:flex;flex-direction:column;min-width:240px;z-index:7}.menue button{background:none;text-align:left;border-radius:12px;white-space:nowrap}
+#wahlleiste{position:fixed;left:calc(50% + 92px);bottom:20px;transform:translateX(-50%);background:#fff;border-radius:22px;padding:8px;box-shadow:0 8px 34px rgba(0,0,0,.17);display:flex;gap:8px;z-index:7}#wahlleiste button{white-space:nowrap}body.waehlt main{padding-bottom:104px}body.waehlt #meldung{bottom:104px}
+.markiert .karte[aria-pressed=true]{outline:3px solid var(--akzent);outline-offset:-3px}.markiert .karte[aria-pressed=true] .haken{background:var(--akzent);border-color:var(--akzent);color:#fff}
+#st-datum{align-self:center;margin-left:8px}
+#kombi{flex:none;display:flex;flex-direction:column;gap:14px;height:calc(100dvh - 56px);min-height:600px}#kb-reihen{flex:1;min-height:0;display:flex;flex-direction:column}
+.kreihe{flex:1 1 0;min-height:0;max-height:156px;display:grid;grid-template-columns:78px 78px minmax(0,1fr);align-items:center;gap:12px;border-top:1px solid var(--linie);padding:7px 0}.kreihe:first-child{border:0}.kreihe>b{font-weight:600}
+.kreihe button{height:100%;min-height:0;border-radius:18px;background:none;padding:8px;transition:opacity .2s,transform .12s ease-out,filter .12s ease-out;color:var(--leise);font-weight:400}.kreihe button[aria-pressed=true]{background:var(--flaeche);color:var(--text);outline:3px solid var(--akzent);outline-offset:-3px}
+.kband{display:flex;gap:10px;height:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent);padding-right:44px}.kband::-webkit-scrollbar{display:none}
+.kband button{flex:0 0 104px;scroll-snap-align:start;touch-action:pan-x pan-y}.kband img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.kband button.blass{opacity:.2}
+.gewaehlt{color:var(--leise);font-size:15px;padding-right:8px}
+.eingetragen{align-self:center;color:var(--leise)}
+@media(max-width:900px){#start{height:auto}#kacheln{grid-template-columns:1fr 1fr;grid-template-rows:380px 200px 200px}#kacheln.mitkoffer{grid-template-rows:380px 200px 200px 84px}.kachel.gross{grid-area:1/1/2/3}.kachel{padding:16px 18px}}
 #outfit{display:flex;flex-direction:column;gap:8px}
 .reihe{display:flex;align-items:center;gap:12px;background:var(--flaeche);border-radius:16px;padding:7px 10px;min-height:64px}
 .reihe .schau{width:52px;height:50px;min-height:0;padding:0;background:none;border-radius:8px;flex-shrink:0;position:relative}
@@ -100,7 +132,7 @@ section{display:flex;flex-direction:column;gap:20px;flex:1}
 @media(max-width:900px){.zwei{grid-template-columns:1fr}.kopf{flex-wrap:wrap}}
 #leer{border:2px dashed var(--linie);border-radius:20px;padding:56px 24px;text-align:center;color:var(--leise)}
 #leer strong{display:block;color:var(--text);font-size:20px;margin-bottom:6px}
-#meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:14px;padding:14px 20px;max-width:min(560px,90vw);z-index:9}
+#meldung button{background:#fff;color:var(--text);min-height:44px;margin-left:18px;font-size:15px}#meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:14px;padding:14px 20px;max-width:min(560px,90vw);z-index:9}
 #warnung,#einbau{background:#fbe9e2;border-radius:14px;padding:14px 18px}#einbau strong{display:block;margin-bottom:4px}
 [hidden]{display:none!important}
 dialog{border:0;border-radius:24px;padding:26px;width:min(860px,94vw);max-height:94vh;background:var(--grund);color:inherit;box-shadow:0 20px 60px rgba(0,0,0,.22)}
@@ -130,39 +162,77 @@ body.zieht::after{content:"Bilder hier loslassen";position:fixed;inset:14px;bord
 </head>
 <body>
 <nav aria-label="Bereiche">
+  <button type="button" class="ort" id="n-tag">Outfit des Tages</button>
   <button type="button" class="ort" id="n-heute">Heute</button>
+  <button type="button" class="ort" id="n-kombi">Kombinieren</button>
+  <button type="button" class="ort" id="n-wahl" hidden>Ja oder Nein</button>
   <button type="button" class="ort" id="n-schrank">Schrank</button>
-  <button type="button" class="ort" id="n-favoriten">Favoriten</button>
+  <button type="button" class="ort" id="n-koffer" hidden>Koffer</button>
+  <button type="button" class="ort" id="n-statistik">Statistik</button>
   <div class="unten">
-    <button type="button" id="papierkorb" aria-pressed="false">Papierkorb</button>
-    <button type="button" id="m-sicherung">Sicherung</button>
-    <p id="offen"></p>
+    <button type="button" id="papierkorb" aria-pressed="false" hidden>Papierkorb</button>
     <button type="button" id="neuversion" hidden>Neue Version laden</button>
-    <p>Testversion 0.12</p>
+    <div class="fusszeile"><span class="menuebox" id="m-mehr"><button type="button" class="punkte" aria-label="Sicherung und Bilder" aria-haspopup="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><span class="menue hoch" role="menu" hidden><button type="button" role="menuitem" id="m-sicherung">Sicherung</button><button type="button" role="menuitem" id="allebilder">Alle Bilder laden</button></span></span><p id="version">0.26</p></div>
   </div>
 </nav>
 <main>
   <div id="warnung" role="alert" hidden></div>
   <div id="einbau" hidden><strong>Fast fertig: Leg den Kleiderschrank auf den Home-Bildschirm</strong>Tippe in Safari auf Teilen, dann auf „Zum Home-Bildschirm“. Öffne ihn ab dann nur noch über das Symbol. Erst dort lädst du deine Teile, denn die App hat einen eigenen Speicher.</div>
   <section id="heute" hidden>
-    <div class="kopf"><h1>Was ziehst du heute an?</h1><div class="wahlen"><div class="wahl" id="hosenwahl" role="group" aria-label="Hose"></div><div class="wahl" id="anlass" role="group" aria-label="Anlass"></div></div></div>
+    <div class="kopf"><h1>Was ziehst du heute an?</h1><div class="wahlen"><div class="wahl" id="quelle" role="group" aria-label="Vorschläge aus" hidden></div><div class="wahl" id="hosenwahl" role="group" aria-label="Hose"></div><div class="wahl" id="anlass" role="group" aria-label="Anlass"></div></div></div>
     <div class="zwei"><div id="figur"></div><div class="rechts"><div id="outfit"></div><p id="grund"><span id="marke-mut"></span><span id="grundtext"></span></p></div></div>
-    <div class="tasten"><div><button type="button" class="rahmen" id="merken">Merken</button><button type="button" class="rahmen" id="schlecht">Passt nicht</button></div>
-      <div><button type="button" id="naechster">Neuer Vorschlag</button><button type="button" class="haupt" id="trage">Trage ich heute</button></div></div>
+    <div class="tasten"><div><button type="button" class="rahmen" id="schlecht">Passt nicht</button></div>
+      <div><span class="eingetragen" id="heutean" hidden>Für heute eingetragen</span><button type="button" id="vorgeben">Kombinieren</button><button type="button" id="naechster">Neuer Vorschlag</button><button type="button" class="haupt" id="trage">Trage ich heute</button></div></div>
   </section>
-  <section id="favoriten" hidden>
-    <div class="kopf"><h1>Gemerkte Outfits</h1></div>
-    <div id="favgitter"></div>
-    <div id="favleer" hidden><strong>Noch nichts gemerkt</strong>Tippe in „Heute“ auf „Merken“, wenn dir ein Outfit gefällt.</div>
+  <section id="start" hidden>
+    <div class="kopf"><h1>Was möchtest du machen?</h1><span class="paarweise"><button type="button" id="st-neu" hidden>Neue Version laden</button><button type="button" id="st-sicherung" hidden>Sicherung speichern</button><span class="leise" id="st-datum"></span></span></div>
+    <div id="kacheln">
+      <button type="button" class="kachel gross" data-ziel="tag"><span class="kbild" id="k-tag"></span><b>Outfit des Tages</b><small>Eine Kombination, jeden Tag neu</small></button>
+      <button type="button" class="kachel" data-ziel="heute"><span class="kbild" id="k-heute"></span><b>Heute</b><small id="k-heutetext"></small></button>
+      <button type="button" class="kachel" data-ziel="kombi"><span class="kbild" id="k-kombi"></span><b>Kombinieren</b><small>Selbst zusammenstellen</small></button>
+      <button type="button" class="kachel" data-ziel="schrank"><span class="kbild" id="k-schrank"></span><b>Schrank</b><small id="k-schranktext"></small></button>
+      <button type="button" class="kachel" data-ziel="statistik"><span class="kbild" aria-hidden="true"><i class="balkenbox"><i class="balken" style="height:44px"></i><i class="balken" style="height:76px"></i><i class="balken" style="height:112px"></i></i></span><b>Statistik</b><small>Was du selten trägst</small></button>
+      <button type="button" class="kachel flach" id="k-koffer" data-ziel="koffer" hidden><span><b>Koffer</b><small id="k-koffertext"></small></span><span class="kofferbilder" id="k-kofferbilder"></span></button>
+    </div>
+  </section>
+  <section id="tag" hidden>
+    <div class="mitte"><h1>Outfit des Tages</h1><p id="tagdatum"></p></div>
+    <div id="tagfigur" class="buehne"></div>
+    <div class="tagtasten"><span class="eingetragen" id="tagan" hidden>Für heute eingetragen</span><button type="button" id="taganders">Lieber etwas anderes</button><button type="button" class="haupt" id="tagtrage">Trage ich heute</button></div>
+  </section>
+  <section id="kombi" hidden>
+    <div class="kopf"><h1>Kombinieren</h1><span class="paarweise"><div class="wahl" id="kb-quelle" role="group" aria-label="Teile aus" hidden></div><button type="button" id="kb-leer">Zurücksetzen</button><button type="button" class="haupt" id="kb-los">Outfit zeigen</button></span></div>
+    <div id="kb-reihen"></div>
+  </section>
+  <section id="wahl" hidden>
+    <div class="kopf"><h1>Gefällt dir das?</h1><button type="button" id="wzurueck">Rückgängig</button></div>
+    <div class="wischen"><button type="button" class="rund" id="wnein" aria-label="Nein"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <div id="wbuehne"><div id="wkarte" class="buehne"></div></div>
+      <button type="button" class="rund haupt" id="wja" aria-label="Ja"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button></div>
+    <p class="mitte leise" id="wtext">Nach rechts wischen heißt Ja, nach links Nein</p>
+  </section>
+  <section id="koffer" hidden>
+    <div class="kopf"><h1 id="k-ueber">Koffer</h1><span class="paarweise"><span class="menuebox" id="m-koffer"><button type="button" class="punkte" aria-label="Mehr" aria-haspopup="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><span class="menue" role="menu" hidden><button type="button" role="menuitem" id="k-aendern">Weitere Teile einpacken</button><button type="button" role="menuitem" id="k-leeren">Koffer leeren</button></span></span><button type="button" class="abbruch" hidden>Abbrechen</button></span></div>
+    <div class="filter" id="kfilter" role="group" aria-label="Kategorie"></div>
+    <div id="kliste"></div>
+  </section>
+  <section id="statistik" hidden>
+    <div id="s-uebersicht"><div class="kopf"><h1>Statistik</h1></div><div id="s-karten"></div></div>
+    <div id="s-selten" hidden>
+      <div class="kopf"><h1>Am wenigsten getragen</h1><button type="button" id="s-zurueck">Zur Übersicht</button></div>
+      <div class="filter" id="sfilter" role="group" aria-label="Kategorie"></div>
+      <div id="sliste"></div>
+    </div>
   </section>
   <section id="schrank">
-  <div class="kopf"><h1 id="ueber">Mein Schrank</h1><span class="paarweise"><button type="button" id="allebilder">Alle Bilder laden</button><button type="button" class="haupt" id="neu">Neues Teil</button></span></div>
+  <div class="kopf"><h1 id="ueber">Mein Schrank</h1><span class="paarweise"><button type="button" id="neu">Neues Teil</button><span class="menuebox" id="m-schrank"><button type="button" class="punkte" aria-label="Mehr" aria-haspopup="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><span class="menue" role="menu" hidden><button type="button" role="menuitem" id="markieren">Koffer packen</button></span></span><button type="button" class="abbruch" hidden>Abbrechen</button></span></div>
   <input type="search" id="suche" placeholder="Suchen, z. B. Troyer oder Navy" aria-label="Schrank durchsuchen">
   <div class="filter" id="filter" role="group" aria-label="Kategorie"></div>
   <div id="gitter"></div>
   <div id="leer" hidden></div>
   </section>
 </main>
+<div id="wahlleiste" role="group" aria-label="Mit der Auswahl" hidden><button type="button" id="w-outfit">Outfit damit</button><button type="button" class="haupt" id="w-koffer"></button></div>
 <div id="meldung" role="status" hidden></div>
 
 <dialog id="dialog" aria-labelledby="titel">
@@ -198,15 +268,16 @@ body.zieht::after{content:"Bilder hier loslassen";position:fixed;inset:14px;bord
   </form>
 </dialog>
 <dialog id="auswahl" aria-labelledby="a-titel">
+  <button type="button" id="a-zu" aria-label="Schließen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="a-bild"><img id="a-bild" alt=""></div>
   <h2 id="a-titel"></h2>
   <p class="leise" id="a-info"></p>
-  <div class="a-tasten"><button type="button" class="haupt" id="a-outfit">Outfit damit</button><button type="button" id="a-bearbeiten">Bearbeiten</button><button type="button" id="a-zu">Schließen</button></div>
+  <div class="a-tasten"><button type="button" class="haupt" id="a-outfit">Outfit damit</button><button type="button" id="a-koffer">In den Koffer</button><button type="button" id="a-bearbeiten">Bearbeiten</button></div>
 </dialog>
 <dialog id="sicherungsfenster" aria-labelledby="s-titel">
   <h2 id="s-titel">Sicherung</h2>
   <p id="letzte"></p>
-  <p class="leise">Die Datei enthält alle Teile mit Bildern, deine Favoriten und Bewertungen. Laden brauchst du nur, wenn etwas fehlt oder neue Teile dazukommen.</p>
+  <p class="leise">Die Datei enthält alle Teile mit Bildern, was du getragen hast, deine Bewertungen und den Koffer. Laden brauchst du nur, wenn etwas fehlt oder neue Teile dazukommen.</p>
   <p class="leise" id="s-weg" hidden>Zum Sichern tippst du im nächsten Fenster auf „In Dateien sichern“ und wählst deinen Ordner in iCloud Drive.</p>
   <div class="fuss"><button type="button" id="s-zu">Schließen</button><div><button type="button" id="laden">Sicherung laden</button><button type="button" class="haupt" id="sichern">Sicherung speichern</button></div></div>
 </dialog>
@@ -277,7 +348,7 @@ function stelleUm(t) { /* Version 0.1 hatte nur "detail", bis 0.5 hieß es "Polo
   const [erst, ...rest] = (t.detail || '').split(','), art = kennt(t.kategorie, erst);
   t.art = art || ''; t.merkmal = (art ? rest.join(',') : t.detail || '').trim(); t.bild2 = t.bild2 || null; delete t.detail; return true;
 }
-let protokoll = [], bewertungen = [], favoriten = [];
+let protokoll = [], bewertungen = [], favoriten = [], tages = [], koffer = []; /* favoriten: seit 0.13 ohne Anzeige, die Einträge bleiben erhalten */
 async function lese() {
   const alle = (await mitDb('readonly', (s) => s.getAll())).sort((a, b) => b.angelegt - a.angelegt), um = [];
   for (const t of alle) {
@@ -289,7 +360,7 @@ async function lese() {
   if (um.length) await speichere(um);
   const m = await mitDb('readonly', (s) => s.getAll(), 'merker');
   protokoll = (m.find((x) => x.id === 'protokoll') || {}).liste || []; bewertungen = (m.find((x) => x.id === 'bewertungen') || {}).liste || []; favoriten = (m.find((x) => x.id === 'favoriten') || {}).liste || [];
-  protokoll = protokoll.map((x) => ({ ...x, anlass: anlassNeu(x.anlass) })); bewertungen = bewertungen.map((x) => ({ ...x, anlass: anlassNeu(x.anlass) }));
+  protokoll = protokoll.map((x) => ({ ...x, anlass: anlassNeu(x.anlass) })); bewertungen = ordneUrteile(bewertungen); tages = (m.find((x) => x.id === 'tages') || {}).liste || []; koffer = (m.find((x) => x.id === 'koffer') || {}).liste || []; geschmack = null;
   teile = alle.filter((t) => !t.geloescht); korb = alle.filter((t) => t.geloescht).sort((a, b) => b.geloescht - a.geloescht);
   urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); masse.clear();
   alle.forEach((t) => { if (t.bild) urls.set(t.id, URL.createObjectURL(t.bild)); if (t.bild2) urls.set(t.id + '#2', URL.createObjectURL(t.bild2)); });
@@ -298,7 +369,17 @@ async function lese() {
   zipBereit = kopie = null; zeige(); pruefeOutfit();
 }
 const merkeListe = (id, liste) => mitDb('readwrite', (s) => s.put({ id, liste }), 'merker');
+/* Ein Urteil je Kombination, das neueste zählt. Bis 0.12 galten Urteile je Anlass und ohne Zeit. */
+function ordneUrteile(l) {
+  const m = new Map(); for (const x of l) { if (!x || !Array.isArray(x.ids)) continue; const ids = x.ids.map(String).sort(), k = ids.join('+'), b = { ids, gut: !!x.gut, am: +x.am || 0 }; if (!m.has(k) || m.get(k).am <= b.am) m.set(k, b); }
+  return [...m.values()];
+}
 const offeneAenderungen = () => +merke('ungesichert') || 0;
+const VERSION = '0.26';
+let neuBereit = false; /* eine neue Version wartet */
+/* Erinnern nur, wenn sich etwas geändert hat und eine neue Version da ist oder die letzte Kopie einen Monat her ist */
+const sicherungFaellig = () => offeneAenderungen() > 0 && (neuBereit || merke('nachUpdate') === 'ja' || Date.now() - (+merke('letzteSicherung') || +merke('ersterStart') || Date.now()) > 30 * 864e5);
+function merkeStart() { if (!merke('ersterStart')) merke('ersterStart', String(Date.now())); if (merke('version') !== VERSION) { if (teile.length) merke('nachUpdate', 'ja'); merke('version', VERSION); } }
 const zaehleAenderung = () => merke('ungesichert', String(offeneAenderungen() + 1));
 
 /* ---------- Anzeige ---------- */
@@ -306,7 +387,10 @@ const MOBIL = navigator.maxTouchPoints > 1; /* iPad und Handy */
 const ALS_APP = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const PROGRAMM = ALS_APP ? 'die App' : 'Safari';
 let meldeUhr;
-function melde(text) { (document.querySelector('dialog[open]') || document.body).append($('meldung')); $('meldung').textContent = text; $('meldung').hidden = false; clearTimeout(meldeUhr); meldeUhr = setTimeout(() => { $('meldung').hidden = true; }, 5000); }
+function melde(text, zurueck) { (document.querySelector('dialog[open]') || document.body).append($('meldung')); $('meldung').textContent = text; $('meldung').hidden = false; clearTimeout(meldeUhr); meldeUhr = setTimeout(() => { $('meldung').hidden = true; }, zurueck ? 10000 : 5000);
+  if (zurueck) { const b = neuesElement('button', 'Rückgängig'); b.type = 'button'; b.onclick = () => { $('meldung').hidden = true; zurueck(); }; $('meldung').append(b); } }
+async function holeZurueck(id) { const t = korb.find((x) => x.id === id); if (!t) return; try { const n = { ...t }; delete n.geloescht; if (t.fehlt) throw new Error('Bild'); await speichere([n]); zaehleAenderung(); await lese(); melde('Wieder im Schrank'); } catch (e) { melde('Das hat nicht geklappt.'); } }
+async function raeumeAuf() { const alt = korb.filter((t) => Date.now() - t.geloescht > 30 * 864e5); for (const t of alt) await mitDb('readwrite', (s) => s.delete(t.id)); if (alt.length) await lese(); }
 function sockenbild(farbe) {
   const ns = 'http://www.w3.org/2000/svg', v = document.createElementNS(ns, 'svg'); v.setAttribute('viewBox', '0 0 120 100'); v.setAttribute('class', 'socke'); v.setAttribute('aria-hidden', 'true'); v.style.cssText = 'width:100%;height:170px;padding:22px';
   const strich = farbe === '#ffffff' ? '#8a8a85' : '#55555a';
@@ -326,9 +410,90 @@ function korbkarte(t) {
   w.onclick = async () => { if (!confirm('Dieses Teil endgültig löschen? Das lässt sich nicht rückgängig machen.')) return; try { await mitDb('readwrite', (st) => st.delete(t.id)); await lese(); melde('Gelöscht. Im Ordner kannst du auch löschen: ' + t.datei); } catch (e) { melde('Das hat nicht geklappt.'); } };
   p.append(z, w); k.append(i, s, p); return k;
 }
+/* ---------- Koffer: im Schrank mit Haken ausgewählt. „Heute“ und „Kombinieren“ nehmen auf Wunsch nur Eingepacktes. ---------- */
+const REIHENFOLGE = () => [...KATEGORIEN, 'Socken'], stueck = (n) => n === 1 ? '1 Teil' : n + ' Teile';
+const kofferTeile = () => [...teile, ...SOCKEN].filter((t) => koffer.includes(t.id)).sort((a, b) => REIHENFOLGE().indexOf(a.kategorie) - REIHENFOLGE().indexOf(b.kategorie));
+function zeigeKofferReiter() {
+  const l = kofferTeile(), n = l.length; $('n-koffer').hidden = $('k-koffer').hidden = !n; $('n-koffer').textContent = 'Koffer (' + n + ')'; $('kacheln').classList.toggle('mitkoffer', !!n);
+  $('k-koffertext').textContent = stueck(n) + ' für unterwegs'; $('k-kofferbilder').replaceChildren(...l.filter((t) => urls.get(t.id)).slice(0, 6).map((t) => { const i = new Image(); i.src = urls.get(t.id); i.alt = ''; return i; }));
+}
+async function packe(ids) { const alt = koffer, war = ausKoffer(); koffer = ids; try { await merkeListe('koffer', koffer); } catch (e) { koffer = alt; melde('Das hat nicht geklappt.'); } if (war) { if (!koffer.length) merkeQuelle('Schrank'); neuAnfang(); } zeigeKofferReiter(); }
+let quelle = merke('quelle') === 'Koffer' ? 'Koffer' : 'Schrank';
+const merkeQuelle = (q) => { quelle = q; merke('quelle', q); };
+const eingepackt = () => teile.filter((t) => koffer.includes(t.id)), ausKoffer = () => quelle === 'Koffer' && teile.some((t) => koffer.includes(t.id));
+const auswahl = () => ausKoffer() ? eingepackt() : teile; /* woraus „Heute“ und „Kombinieren“ schöpfen */
+/* Vorschläge neu beginnen, ein für heute eingetragenes Outfit bleibt stehen */
+function neuAnfang() { feste = []; ohneSchicht = false; gezeigt.clear(); tauschliste = {}; const e = heuteEintrag(); outfit = e ? ausEintrag(e) : null; }
+function zeigeQuelle(box) {
+  $(box).hidden = !eingepackt().length;
+  $(box).replaceChildren(...['Schrank', 'Koffer'].map((q) => { const b = neuesElement('button', q); b.type = 'button'; b.setAttribute('aria-pressed', String(q === (ausKoffer() ? 'Koffer' : 'Schrank'))); b.onclick = () => { if (q === (ausKoffer() ? 'Koffer' : 'Schrank')) return; merkeQuelle(q); neuAnfang(); if (bereich === 'kombi') return zeigeKombi(); outfit = null; neuerVorschlag(); }; return b; }));
+}
+const fehltHier = () => fehlende(auswahl()), packText = () => 'Im Koffer fehlt noch: ' + fehltHier().join(', ') + '.';
+const packHinweis = () => { const k = neuesElement('div'), b = neuesElement('button', 'Einpacken'); k.className = 'nichts'; b.type = 'button'; b.onclick = () => { filter = 'Alle'; $('suche').value = ''; gehe('schrank'); beginne('schrank'); }; k.append(neuesElement('span', packText()), b); return k; };
+/* Auswählen wie im Fotoalbum: lange drücken, weitere antippen, unten steht, was damit geht */
+let waehlt = '', haken = new Set(), kfilter = 'Alle', geradeLang = false; /* waehlt: '', 'schrank' oder 'koffer' */
+const HAKEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>';
+const KOFFERBILD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Im Koffer"><rect x="3.5" y="8" width="17" height="12" rx="3"/><path d="M8.5 8V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/></svg>';
+const gehakt = () => [...teile, ...SOCKEN].filter((t) => haken.has(t.id));
+const frische = (ort) => ort === 'koffer' ? zeigeKoffer() : zeige();
+function beginne(ort, id) { $('meldung').hidden = true; if (ort === 'schrank' && filter === 'Papierkorb') filter = 'Alle'; waehlt = ort; haken = new Set(id ? [id] : []); frische(ort); }
+function beende() { if (!waehlt) return; const ort = waehlt; waehlt = ''; haken = new Set(); zeigeAuswahl(); if (ort !== 'koffer' || kofferTeile().length) frische(ort); }
+function zeigeAuswahl() {
+  const l = gehakt(), n = l.length, imKorb = filter === 'Papierkorb';
+  for (const [ort, box, ueber, leer] of [['schrank', 'gitter', 'ueber', 'Was kommt mit?'], ['koffer', 'kliste', 'k-ueber', 'Nichts ausgewählt']]) {
+    const an = waehlt === ort; $(box).classList.toggle('markiert', an); $('m-' + ort).hidden = an || (ort === 'schrank' && (imKorb || !teile.length)); document.querySelector('#' + ort + ' .abbruch').hidden = !an; if (an) $(ueber).textContent = n ? n + ' ausgewählt' : leer;
+  }
+  $('allebilder').hidden = !teile.length; $('neu').className = teile.length ? '' : 'haupt'; $('neu').hidden = waehlt === 'schrank'; if (waehlt !== 'koffer') $('k-ueber').textContent = 'Koffer';
+  $('wahlleiste').hidden = !waehlt; document.body.classList.toggle('waehlt', !!waehlt); $('w-koffer').textContent = waehlt === 'koffer' ? 'Herausnehmen' : 'In den Koffer';
+  $('w-koffer').disabled = waehlt === 'koffer' ? !n : l.every((t) => koffer.includes(t.id));
+  const k = l.filter((t) => PLATZ[t.kategorie]); $('w-outfit').disabled = !k.length || new Set(k.map((t) => PLATZ[t.kategorie])).size < k.length; /* höchstens ein Teil je Reihe */
+}
+/* Eine Karte für Schrank und Koffer */
+function teilkarte(t, ort) {
+  const socke = t.kategorie === 'Socken', an = waehlt === ort, k = neuesElement('button'), h = neuesElement('i'), s = neuesElement('span'); k.type = 'button'; k.className = 'karte' + (socke && !an ? ' fest' : ''); h.className = 'haken'; h.innerHTML = HAKEN; k.append(h);
+  if (ort === 'schrank' && koffer.includes(t.id)) { const d = neuesElement('span'); d.className = 'drin'; d.innerHTML = KOFFERBILD; k.append(d); }
+  const info = [t.farbe, t.merkmal].filter(Boolean).join(', '); k.title = (socke ? 'Socken ' : '') + info; k.setAttribute('aria-label', (socke ? 'Socken' : titel(t)) + ', ' + info + (ort === 'schrank' && koffer.includes(t.id) ? ', im Koffer' : '')); s.append(neuesElement('b', socke ? 'Socken' : titel(t)));
+  if (socke) k.append(sockenbild(t.hex), s); else { const i = new Image(); i.src = urls.get(t.id) || ''; i.alt = ''; i.draggable = false; k.append(i, s); }
+  if (an) k.setAttribute('aria-pressed', String(haken.has(t.id)));
+  k.onclick = () => { if (geradeLang) { geradeLang = false; return; } if (waehlt === ort) { haken.has(t.id) ? haken.delete(t.id) : haken.add(t.id); k.setAttribute('aria-pressed', String(haken.has(t.id))); zeigeAuswahl(); } else if (!socke) waehle(t); };
+  k.dataset.id = t.id; return k;
+}
+for (const [box, ort] of [['gitter', 'schrank'], ['kliste', 'koffer']]) {
+  let uhr = 0, x = 0, y = 0; const halt = () => clearTimeout(uhr), b = $(box);
+  b.addEventListener('pointerdown', (e) => { geradeLang = false; halt(); const k = e.target.closest('.karte[data-id]'); if (!k || waehlt || e.button || !e.isPrimary) return; x = e.clientX; y = e.clientY; const id = k.dataset.id; uhr = setTimeout(() => { geradeLang = true; beginne(ort, id); }, 450); });
+  b.addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) halt(); });
+  for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, halt);
+  b.addEventListener('contextmenu', (e) => { if (e.target.closest('.karte[data-id]')) e.preventDefault(); });
+}
+addEventListener('scroll', () => document.querySelectorAll('.menue').forEach((m) => { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); }), { passive: true });
+document.querySelectorAll('.abbruch').forEach((b) => { b.onclick = beende; });
+$('markieren').onclick = () => beginne('schrank');
+/* Ändert den Koffer und bietet „Rückgängig“ an */
+async function packeUm(neu, text) {
+  const alt = koffer, q = quelle; await packe(neu); if (koffer !== neu) return; beende(); zaehleAenderung(); const zeigeNeu = () => { zeige(); if (bereich === 'koffer') kofferTeile().length ? zeigeKoffer() : gehe('schrank'); }; zeigeNeu();
+  melde(text, async () => { await packe(alt); merkeQuelle(q); zaehleAenderung(); zeigeNeu(); });
+}
+$('w-koffer').onclick = () => {
+  const l = gehakt(), raus = waehlt === 'koffer', neu = l.filter((t) => !koffer.includes(t.id));
+  raus ? packeUm(koffer.filter((i) => !haken.has(i)), stueck(l.length) + ' herausgenommen') : packeUm([...koffer, ...neu.map((t) => t.id)], stueck(neu.length) + ' eingepackt');
+};
+$('w-outfit').onclick = () => { const l = gehakt().filter((t) => PLATZ[t.kategorie]), q = quelle; if (waehlt === 'schrank') quelle = 'Schrank'; const grund = l.length > 1 ? festGrund(l) : ''; quelle = q; if (grund) return melde(grund); outfitMit(l); };
+function outfitMit(l) { if (bereich === 'koffer' && !ausKoffer()) { merkeQuelle('Koffer'); neuAnfang(); } kombiniere(l); zeigGewaehltes(); }
+/* Drei Punkte */
+document.querySelectorAll('.menuebox').forEach((x) => { const [k, m] = x.children, auf = (an) => { m.hidden = !an; k.setAttribute('aria-expanded', String(an)); };
+  k.onclick = () => auf(m.hidden); m.addEventListener('click', () => auf(false)); addEventListener('pointerdown', (e) => { if (!x.contains(e.target)) auf(false); }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) { auf(false); k.focus(); } }); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && waehlt && !document.querySelector('dialog[open]')) beende(); });
+function zeigeKoffer() {
+  const l = kofferTeile(), arten = REIHENFOLGE().filter((k) => l.some((t) => t.kategorie === k)); if (!arten.includes(kfilter)) kfilter = 'Alle';
+  $('kfilter').replaceChildren(...['Alle', ...arten].map((k) => { const m = k === 'Alle' ? l : l.filter((t) => t.kategorie === k), b = neuesElement('button', (k === 'Accessoire' && nurUhren(m) ? 'Uhren' : k) + ' ' + m.length); b.type = 'button'; b.setAttribute('aria-pressed', String(k === kfilter)); b.onclick = () => { kfilter = k; zeigeKoffer(); }; return b; }));
+  $('kliste').replaceChildren(...l.filter((t) => kfilter === 'Alle' || t.kategorie === kfilter).map((t) => teilkarte(t, 'koffer'))); zeigeAuswahl();
+}
+$('k-aendern').onclick = () => { filter = 'Alle'; $('suche').value = ''; gehe('schrank'); beginne('schrank'); };
+$('k-leeren').onclick = () => packeUm([], 'Der Koffer ist leer');
+
 function zeige() {
-  const imKorb = filter === 'Papierkorb', alle = [...teile, ...SOCKEN];
-  const box = $('filter'); box.replaceChildren(); box.hidden = $('suche').hidden = $('allebilder').hidden = imKorb;
+  const imKorb = filter === 'Papierkorb', alle = [...teile, ...SOCKEN].sort((a, b) => REIHENFOLGE().indexOf(a.kategorie) - REIHENFOLGE().indexOf(b.kategorie));
+  const box = $('filter'); box.replaceChildren(); box.hidden = $('suche').hidden = imKorb;
   $('ueber').textContent = imKorb ? 'Papierkorb' : 'Mein Schrank';
   $('papierkorb').textContent = 'Papierkorb' + (korb.length ? ' (' + korb.length + ')' : ''); $('papierkorb').setAttribute('aria-pressed', String(imKorb));
   ['Alle', ...KATEGORIEN].forEach((k) => {
@@ -339,27 +504,20 @@ function zeige() {
   const worte = $('suche').value.toLowerCase().split(/\s+/).filter(Boolean);
   const treffer = alle.filter((t) => (filter === 'Alle' || t.kategorie === filter) &&
     worte.every((w) => [t.kategorie, t.art, t.marke, t.farbe, t.merkmal].join(' ').toLowerCase().includes(w)));
-  $('gitter').replaceChildren(...(imKorb ? korb.map(korbkarte) : treffer.map((t) => {
-    const fest = t.kategorie === 'Socken', k = neuesElement(fest ? 'div' : 'button'); k.className = 'karte' + (fest ? ' fest' : '');
-    const s = neuesElement('span');
-    if (fest) { s.append(neuesElement('b', 'Socken')); k.title = 'Socken ' + t.farbe; k.append(sockenbild(t.hex), s); return k; }
-    k.type = 'button'; k.onclick = () => waehle(t);
-    const i = new Image(); i.src = urls.get(t.id) || ''; i.alt = '';
-    s.append(neuesElement('b', titel(t))); k.title = [t.farbe, t.merkmal].filter(Boolean).join(', '); k.setAttribute('aria-label', titel(t) + ', ' + k.title);
-    k.append(i, s); return k;
-  })));
+  $('gitter').replaceChildren(...(imKorb ? korb.map(korbkarte) : treffer.map((t) => teilkarte(t, 'schrank'))));
+  zeigeAuswahl(); zeigeKofferReiter();
   const nichts = imKorb ? !korb.length : !treffer.length, neuHier = !imKorb && !teile.length && filter === 'Alle' && !worte.length;
   $('leer').hidden = !(nichts || neuHier);
   $('leer').replaceChildren(neuesElement('strong', imKorb ? 'Der Papierkorb ist leer' : neuHier ? 'Dein Schrank ist noch leer' : 'Nichts gefunden'),
-    imKorb ? 'Gelöschte Teile landen zuerst hier.' : neuHier ? 'Zieh Bilder in dieses Fenster oder tippe auf „Neues Teil“.' : 'Ändere die Suche oder die Kategorie.');
+    imKorb ? 'Gelöschte Teile landen zuerst hier.' : neuHier ? 'Zieh Bilder in dieses Fenster oder tippe auf „Neues Teil“. Eine Sicherung lädst du unten links.' : 'Ändere die Suche oder die Kategorie.');
   const l = merke('letzteSicherung'), n = offeneAenderungen();
-  $('letzte').textContent = 'Letzte Sicherung: ' + (l ? new Date(+l).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' Uhr' : 'noch keine') + '.' + (n ? ' ' + n + (n === 1 ? ' Änderung ist' : ' Änderungen sind') + ' noch nicht gesichert.' : '');
-  $('offen').textContent = n ? n + (n === 1 ? ' Änderung' : ' Änderungen') + ' noch nicht gesichert' : ''; $('m-sicherung').className = n ? 'faellig' : '';
+  $('letzte').textContent = 'Letzte Sicherung: ' + (l ? new Date(+l).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' Uhr' : 'noch keine') + '.' + (l && n ? ' Seitdem hat sich etwas geändert.' : '');
+  const f = sicherungFaellig(); $('st-sicherung').hidden = !f; $('m-sicherung').className = f ? 'faellig' : '';
 }
 
 let gewaehlt = null;
-function waehle(t) {
-  gewaehlt = t; $('a-bild').src = urls.get(t.id) || ''; $('a-titel').textContent = titel(t); $('a-info').textContent = [t.farbe, t.merkmal].filter(Boolean).join(', ');
+function waehle(t, zusatz) {
+  gewaehlt = t; $('a-koffer').textContent = koffer.includes(t.id) ? 'Herausnehmen' : 'In den Koffer'; $('a-bild').src = urls.get(t.id) || ''; $('a-titel').textContent = titel(t); $('a-info').textContent = [t.farbe, t.merkmal].filter(Boolean).join(', ') + (zusatz ? '. ' + zusatz : '');
   $('auswahl').showModal();
 }
 
@@ -557,7 +715,7 @@ $('formular').onsubmit = async (e) => {
   } catch (f) { $('speichern').disabled = false; melde('Speichern hat nicht geklappt. Die Änderung ist noch nicht im Schrank.'); }
 };
 $('loeschen').onclick = async () => {
-  try { const t = { ...offen.teil, geloescht: Date.now() }; if (t.fehlt) throw new Error('Bild'); await speichere([t]); zaehleAenderung(); await lese(); $('dialog').close(); melde('Liegt jetzt im Papierkorb'); } catch (e) { melde('Löschen hat nicht geklappt.'); }
+  try { const t = { ...offen.teil, geloescht: Date.now() }; if (t.fehlt) throw new Error('Bild'); await speichere([t]); zaehleAenderung(); await lese(); $('dialog').close(); melde(titel(t) + ' gelöscht', () => holeZurueck(t.id)); } catch (e) { melde('Löschen hat nicht geklappt.'); }
 };
 $('aehnlich').onclick = () => { const v = offen.teil; warte = []; gesamt = 0; oeffne(null, v); };
 
@@ -565,7 +723,7 @@ $('aehnlich').onclick = () => { const v = offen.teil; warte = []; gesamt = 0; oe
 let kopie = null; /* fertige Sicherung: Das iPad erlaubt das Teilen nur direkt nach dem Tippen */
 async function baueSicherung() {
   const liste = []; for (const t of teile) liste.push({ ...t, bild: await leseDatei(t.bild, 'readAsDataURL'), bild2: t.bild2 ? await leseDatei(t.bild2, 'readAsDataURL') : null });
-  return { zahl: liste.length, stand: offeneAenderungen(), blob: new Blob([JSON.stringify({ programm: 'Kleiderschrank', format: 3, teile: liste, protokoll, bewertungen, favoriten })], { type: 'application/json' }), name: zeitstempel() + '_Kleiderschrank_Sicherung_' + liste.length + '-Teile.json' };
+  return { zahl: liste.length, stand: offeneAenderungen(), blob: new Blob([JSON.stringify({ programm: 'Kleiderschrank', format: 3, teile: liste, protokoll, bewertungen, favoriten, tages, koffer })], { type: 'application/json' }), name: zeitstempel() + '_Kleiderschrank_Sicherung_' + liste.length + '-Teile.json' };
 }
 async function bereiteKopieVor() {
   kopie = null; if (!MOBIL || !teile.length || teile.some((t) => t.fehlt)) return;
@@ -579,7 +737,7 @@ $('sichern').onclick = async () => {
     const k = kopie, wie = await gibAus(k.blob, k.name);
     if (wie === 'abgebrochen') return melde('Nicht gesichert. Du hast das Teilen abgebrochen.');
     if (wie === 'nochmal') return melde('Die Kopie ist jetzt bereit. Tippe bitte noch einmal.');
-    kopie = null; merke('letzteSicherung', String(Date.now())); merke('ungesichert', String(Math.max(0, offeneAenderungen() - k.stand))); zeige();
+    kopie = null; merke('letzteSicherung', String(Date.now())); merke('ungesichert', String(Math.max(0, offeneAenderungen() - k.stand))); merke('nachUpdate', ''); zeige();
     melde(wie === 'geteilt' ? k.zahl + ' Teile gesichert.' : k.zahl + ' Teile gesichert. Die Datei liegt bei deinen Downloads.');
   } catch (e) { melde('Die Sicherung hat nicht geklappt.'); }
 };
@@ -629,9 +787,11 @@ $('sicherungswahl').onchange = async (e) => {
     if (doppelt && !confirm(doppelt + ' Teile gibt es hier schon. Sie werden mit dem Stand aus der Sicherung überschrieben. Fortfahren?')) return;
     await speichere(neu);
     if (Array.isArray(s.protokoll)) { const tage = new Map([...s.protokoll, ...protokoll].filter((x) => x && Array.isArray(x.ids)).map((x) => [text(x.tag), { tag: text(x.tag), anlass: text(x.anlass), ids: x.ids.map(text) }])); await merkeListe('protokoll', [...tage.values()]); }
-    if (Array.isArray(s.bewertungen)) { const alt = new Map([...s.bewertungen, ...bewertungen].filter((x) => x && Array.isArray(x.ids)).map((x) => [x.ids.map(text).join('+') + text(x.anlass), { ids: x.ids.map(text), gut: !!x.gut, anlass: text(x.anlass) }])); await merkeListe('bewertungen', [...alt.values()]); }
+    if (Array.isArray(s.bewertungen)) await merkeListe('bewertungen', ordneUrteile([...s.bewertungen, ...bewertungen]));
+    if (Array.isArray(s.koffer) && !koffer.length) await merkeListe('koffer', s.koffer.map(text));
+    if (Array.isArray(s.tages)) await merkeListe('tages', [...new Map([...s.tages, ...tages].filter((x) => x && Array.isArray(x.ids)).map((x) => [text(x.tag), { tag: text(x.tag), ids: x.ids.map(text) }])).values()]);
     if (Array.isArray(s.favoriten)) { const alt = new Map([...s.favoriten, ...favoriten].filter((x) => x && Array.isArray(x.ids)).map((x) => [x.ids.map(text).sort().join('+'), { ids: x.ids.map(text), name: text(x.name) }])); await merkeListe('favoriten', [...alt.values()]); }
-    await lese(); if (bereich === 'heute') neuerVorschlag(); $('sicherungsfenster').close(); melde(neu.length + ' Teile geladen');
+    await lese(); if (bereich === 'heute') neuerVorschlag(); else gehe(bereich); $('sicherungsfenster').close(); melde(neu.length + ' Teile geladen');
   } catch (x) { melde('Diese Datei ist keine gültige Sicherung. Es wurde nichts geändert.'); }
 };
 
@@ -657,7 +817,9 @@ const BLASS = ['Weiß', 'Creme', 'Hellgrau', 'Beige', 'Hellblau', 'Hellgrün', '
 const farbeGeuebt = () => protokoll.filter((p) => tageSeit(p.tag) <= 60 && p.ids.some((id) => { const t = teile.find((x) => x.id === id); return t && ['T-Shirt', 'Hemd', 'Pullover'].includes(t.kategorie) && FARBSTUFE[t.farbe]; })).length >= 3;
 /* Was am Kragen herausschaut. Zum Strickpullover mit Kragen gehört ein T-Shirt, unter den Troyer darf ein Poloshirt. */
 const poloDrunter = (o) => !!(o.schicht && o.shirt && o.schicht.kategorie === 'Pullover' && !offenGetragen(o.schicht) && o.shirt.art === 'Poloshirt');
-const zweiKragen = (o) => poloDrunter(o) && (o.schicht.art === 'Strickpullover' || /kragen/i.test(o.schicht.merkmal || ''));
+const doppelKragen = (o) => poloDrunter(o) && (o.schicht.art === 'Strickpullover' || /kragen/i.test(o.schicht.merkmal || ''));
+/* Zwei Umlegekragen sind vertretbar, solange der untere farblich ruhig ist */
+const zweiKragen = (o) => doppelKragen(o) && !!FARBSTUFE[o.shirt.farbe] && FAMILIE[o.shirt.farbe] !== FAMILIE[o.schicht.farbe];
 const UHR_ANTEIL = { 'Alltag': 1 / 3, 'Ausgehen': 2 / 3 };
 
 let bereich = 'schrank', anlass = 'Alltag', hosenart = 'Hose', outfit = null, zaehler = 0, gezeigt = new Set(), gedreht = new Set();
@@ -689,7 +851,7 @@ function pruefe(o) {
     const f = o.shirt.farbe, gleich = FAMILIE[f] === FAMILIE[o.schicht.farbe];
     if (FARBSTUFE[f] && !gleich) mut.push('Farbe am Kragen: ' + f);
     else if (!gleich && f !== 'Schwarz' && !BLASS.includes(f)) punkte -= 1;
-    if (zweiKragen(o)) punkte -= 6;
+    if (zweiKragen(o)) punkte -= 6; else if (doppelKragen(o)) punkte -= 3.5; /* T-Shirt zuerst */
   }
   if (mut.length > 2) { geht = false; punkte -= 4; }
   punkte -= Math.abs(mittel - ANLAESSE[anlass]) * 3 + mut.length;
@@ -706,16 +868,20 @@ function pruefe(o) {
   return { geht, mut, farben, punkte, warum };
 }
 const sockeZu = (schuh) => SOCKEN[HELLE_SCHUHE.includes(schuh.farbe) ? 1 : 0];
-function abgelehnt(o) {
-  const k = kernSchluessel(o); if (bewertungen.some((b) => !b.gut && b.anlass === anlass && b.ids.slice().sort().join('+') === k)) return true;
-  /* Zwei Teile, die dreimal zusammen abgelehnt und nie gelobt wurden, kommen nicht mehr zusammen */
-  const genug = (t) => teile.filter((x) => x.kategorie === t.kategorie).length > 2; /* nur wenn es Ausweichteile gibt */
-  const ids = sichtbar({ ...o, extras: [] }).filter(genug).map((t) => t.id);
-  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
-    const mit = bewertungen.filter((b) => b.ids.includes(ids[i]) && b.ids.includes(ids[j])); if (mit.length > 2 && !mit.some((b) => b.gut) && !favoriten.some((f) => f.ids.includes(ids[i]) && f.ids.includes(ids[j]))) return true;
-  }
-  return false;
+const sockeHier = (schuh) => { const l = ausKoffer() ? SOCKEN.filter((x) => koffer.includes(x.id)) : []; return l.length === 1 ? l[0] : sockeZu(schuh); };
+/* Geschmack: Aus Ja, Nein und Getragenem wird gelernt, was gut zusammen ankommt. Nichts wird gesperrt, ein Nein rückt nur nach hinten.
+   Nach drei Monaten zählt eine Antwort noch halb so viel. */
+let geschmack = null;
+const obenVon = (o) => o.schicht || o.shirt;
+const merkmalePaare = (o) => { const a = obenVon(o), p = [[a.id + '|' + o.hose.id, 2], [a.id + '|' + o.schuhe.id, 1], [o.hose.id + '|' + o.schuhe.id, 0.5], ['F ' + a.farbe + '|' + o.hose.farbe, 1.2]]; if (o.schicht) p.push([o.schicht.id + '|' + o.shirt.id, 0.8]); return p; };
+function lerne() {
+  const paare = new Map(), kombis = new Map(), alter = (ms) => 0.5 ** (Math.max(0, Date.now() - ms) / 864e5 / 90);
+  const rechne = (o, gut, g) => merkmalePaare(o).forEach(([k]) => { const p = paare.get(k) || [0, 0]; p[gut ? 0 : 1] += g; paare.set(k, p); });
+  for (const b of bewertungen) { const o = ausEintrag(b), g = b.am ? alter(b.am) : 0.5; if (!o || kern(o).length !== b.ids.length) continue; kombis.set(kernSchluessel(o), (b.gut ? 0.6 : -0.6) * g); rechne(o, b.gut, g); }
+  for (const p of protokoll) { const o = ausEintrag(p); if (o) rechne(o, true, 0.5 * alter(new Date(p.tag + 'T12:00').getTime())); }
+  geschmack = { paare, kombis };
 }
+function mag(o) { if (!geschmack) lerne(); let n = geschmack.kombis.get(kernSchluessel(o)) || 0; for (const [k, w] of merkmalePaare(o)) { const p = geschmack.paare.get(k); if (p) n += 0.4 * w * (p[0] - p[1]) / (p[0] + p[1] + 5); } return n; }
 const zeigZahl = () => { try { return JSON.parse(merke('gezeigt') || '{}') || {}; } catch (e) { return {}; } };
 function zaehleGezeigt(o) { const z = zeigZahl(), n = {}; teile.forEach((t) => { if (z[t.id]) n[t.id] = z[t.id]; }); kern(o).forEach((t) => { n[t.id] = (n[t.id] || 0) + 1; }); merke('gezeigt', JSON.stringify(n)); }
 function vorsprung() { /* wie viel öfter als das seltenste Teil der Kategorie wurde es gezeigt? */
@@ -723,57 +889,100 @@ function vorsprung() { /* wie viel öfter als das seltenste Teil der Kategorie w
   return new Map(teile.map((t) => [t.id, Math.min(4, (z[t.id] || 0) - min[t.kategorie])]));
 }
 const mische = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function vorrat(kategorien) { const alle = teile.filter((t) => kategorien.includes(t.kategorie)), frei = alle.filter((t) => !pauseNoch(t)); return frei.length ? frei : alle; }
+function vorrat(kategorien) { const alle = auswahl().filter((t) => kategorien.includes(t.kategorie)), frei = alle.filter((t) => !pauseNoch(t)); return frei.length ? frei : alle; }
 function extrasZu(o) {
-  const f = festesTeil(), dazu = f && f.kategorie === 'Accessoire' ? [f] : [];
-  if (Math.random() < UHR_ANTEIL[anlass]) for (const t of mische(teile.filter((x) => x.kategorie === 'Accessoire'))) {
+  const dazu = festeTeile().filter((t) => t.kategorie === 'Accessoire');
+  if (Math.random() < UHR_ANTEIL[anlass]) for (const t of mische(auswahl().filter((x) => x.kategorie === 'Accessoire'))) {
     if (dazu.length > 1 || dazu.some((d) => d.art === t.art)) continue;
     const p = pruefe({ ...o, extras: [...dazu, t] }); if (p.geht && p.mut.length <= pruefe({ ...o, extras: dazu }).mut.length) dazu.push(t);
   }
   return dazu;
 }
-const fehlende = () => { const f = []; if (!teile.some((t) => t.kategorie === 'T-Shirt')) f.push('ein T-Shirt'); if (!teile.some((t) => /Hose$/.test(t.kategorie))) f.push('eine Hose'); if (!teile.some((t) => t.kategorie === 'Schuhe')) f.push('ein Paar Schuhe'); return f; };
+const fehlende = (l = teile) => { const f = []; if (!l.some((t) => t.kategorie === 'T-Shirt')) f.push('ein T-Shirt'); if (!l.some((t) => /Hose$/.test(t.kategorie))) f.push('eine Hose'); if (!l.some((t) => t.kategorie === 'Schuhe')) f.push('ein Paar Schuhe'); return f; };
 function neuerVorschlag() {
-  gelupft = false; gedreht = new Set(); if (fehlende().length) { outfit = null; return zeigeHeute(); }
-  const f = festesTeil(), ist = (...k) => f && k.includes(f.kategorie); if (ist('Hose', 'Kurze Hose')) hosenart = f.kategorie;
-  if (!teile.some((t) => t.kategorie === hosenart)) hosenart = hosenart === 'Hose' ? 'Kurze Hose' : 'Hose';
-  const sh = ist('T-Shirt') ? [f] : vorrat(['T-Shirt']), sc = ist('Pullover', 'Hemd') ? [f] : [null, ...vorrat(['Pullover', 'Hemd'])], ho = ist(hosenart) ? [f] : vorrat([hosenart]), su = ist('Schuhe') ? [f] : vorrat(['Schuhe']), liste = [], menge = sh.length * sc.length * ho.length * su.length;
-  const baue = (a, b, c, d) => liste.push({ shirt: a, schicht: b, hose: c, schuhe: d, extras: ist('Accessoire') ? [f] : [] });
+  gelupft = false; gedreht = new Set(); if (fehltHier().length) { outfit = null; return zeigeHeute(); }
+  const F = festeTeile(), nur = (...k) => F.find((t) => k.includes(t.kategorie)), ist = (...k) => !!nur(...k); if (ist('Hose', 'Kurze Hose')) hosenart = nur('Hose', 'Kurze Hose').kategorie;
+  if (!auswahl().some((t) => t.kategorie === hosenart)) hosenart = hosenart === 'Hose' ? 'Kurze Hose' : 'Hose';
+  const sh = ist('T-Shirt') ? [nur('T-Shirt')] : vorrat(['T-Shirt']), sc = ohneSchicht ? [null] : ist('Pullover', 'Hemd') ? [nur('Pullover', 'Hemd')] : [null, ...vorrat(['Pullover', 'Hemd'])], ho = ist(hosenart) ? [nur(hosenart)] : vorrat([hosenart]), su = ist('Schuhe') ? [nur('Schuhe')] : vorrat(['Schuhe']), liste = [], menge = sh.length * sc.length * ho.length * su.length;
+  const baue = (a, b, c, d) => liste.push({ shirt: a, schicht: b, hose: c, schuhe: d, extras: F.filter((t) => t.kategorie === 'Accessoire') });
   if (menge <= 3000) for (const a of sh) for (const b of sc) for (const c of ho) for (const d of su) baue(a, b, c, d);
   else { const z = (l) => l[Math.floor(Math.random() * l.length)]; for (let i = 0; i < 3000; i++) baue(z(sh), !ist('Pullover', 'Hemd') && Math.random() < 0.45 ? null : z(sc), z(ho), z(su)); }
   /* Zwei Kragen übereinander nur, wenn gerade kein T-Shirt frei ist */
-  if (!ist('T-Shirt') && sh.some((t) => t.art !== 'Poloshirt')) { const ohne = liste.filter((o) => !zweiKragen(o)); if (ohne.some((o) => !abgelehnt(o))) liste.splice(0, liste.length, ...ohne); }
+  if (!ist('T-Shirt') && sh.some((t) => t.art !== 'Poloshirt')) { const ohne = liste.filter((o) => !zweiKragen(o)); if (ohne.length) liste.splice(0, liste.length, ...ohne); }
   const getragen = new Set(protokoll.map(ausEintrag).filter(Boolean).map(kernSchluessel));
   const vor = vorsprung();
-  const wert = (o) => { const p = pruefe(o); return { o, p, w: p.punkte + (ist('T-Shirt') && o.schicht ? -1.5 : 0) + Math.random() * 3 - (zuletztOben.includes((o.schicht || o.shirt).id) ? 4 : 0) - kern(o).reduce((a, t) => a + (t.id === fest ? 0 : vor.get(t.id) || 0), 0) - (getragen.has(kernSchluessel(o)) ? 3 : 0) - kern(o).reduce((s, t) => { const z = zuletzt(t.id); return s + (z !== null && z < 14 ? 0.4 : 0); }, 0) }; };
-  const alle = liste.filter((o) => !abgelehnt(o)).map(wert); let gut = alle.filter((x) => x.p.geht); const notfall = !gut.length; if (notfall) gut = alle;
-  if (!gut.length && f) { fest = null; neuerVorschlag(); return melde('Mit diesem Teil hast du alle Kombinationen abgelehnt. Das Schloss ist wieder offen.'); }
-  if (!gut.length) { outfit = null; return zeigeHeute('Alle Kombinationen für diesen Anlass sind abgelehnt. Trag neue Teile ein oder wechsle den Anlass.'); }
+  const wert = (o) => { const p = pruefe(o); return { o, p, w: p.punkte + mag(o) + (ist('T-Shirt') && o.schicht ? -1.5 : 0) + Math.random() * 3 - (zuletztOben.includes((o.schicht || o.shirt).id) ? 4 : 0) - kern(o).reduce((a, t) => a + (feste.includes(t.id) ? 0 : vor.get(t.id) || 0), 0) - (getragen.has(kernSchluessel(o)) ? 3 : 0) - kern(o).reduce((s, t) => { const z = zuletzt(t.id); return s + (z !== null && z < 14 ? 0.4 : 0); }, 0) }; };
+  const alle = liste.map(wert); let gut = alle.filter((x) => x.p.geht); if (wahlZahl() > 1) { const s = gut.filter((x) => sinnvoll(x.o)); if (s.length) gut = s; } const notfall = !gut.length; if (notfall) gut = alle;
   let neu = gut.filter((x) => !gezeigt.has(kernSchluessel(x.o))); const vonVorn = !neu.length; if (vonVorn) { const jetzt = outfit && kernSchluessel(outfit); gezeigt.clear(); neu = gut.filter((x) => kernSchluessel(x.o) !== jetzt); if (!neu.length) neu = gut; }
   zaehler++; const mutig = zaehler % MUTIG_JEDER === 0, passend = neu.filter((x) => (x.p.mut.length > 0) === mutig);
   const wahl = (passend.length ? passend : neu).sort((a, b) => b.w - a.w)[0].o;
-  wahl.extras = extrasZu(wahl); wahl.socken = sockeZu(wahl.schuhe); outfit = wahl; gezeigt.add(kernSchluessel(wahl)); zaehleGezeigt(wahl); zuletztOben = [(wahl.schicht || wahl.shirt).id, ...zuletztOben].slice(0, 4); zeigeHeute();
-  if (vonVorn && zaehler > 1) melde('Du hast alle passenden Kombinationen gesehen, es geht von vorn los.');
+  wahl.extras = extrasZu(wahl); wahl.socken = sockeHier(wahl.schuhe); outfit = wahl; gezeigt.add(kernSchluessel(wahl)); zaehleGezeigt(wahl); zuletztOben = [(wahl.schicht || wahl.shirt).id, ...zuletztOben].slice(0, 4); zeigeHeute();
+  if (vonVorn && zaehler > 1 && !allesGewaehlt()) melde('Du hast alle passenden Kombinationen gesehen, es geht von vorn los.');
 }
 /* Tauschen: das nächste Teil in der Reihenfolge, wie gut es zum Rest passt */
 function passtDazu(platz, t) { /* für das Plus */
   const p = pruefe(platz === 'extras' ? { ...outfit, extras: [...outfit.extras, t] } : { ...outfit, extras: [], [platz]: t }); return p.geht && (platz !== 'extras' || p.mut.length <= pruefe(outfit).mut.length);
 }
-const freieExtras = () => teile.filter((t) => t.kategorie === 'Accessoire' && !outfit.extras.some((x) => x.id === t.id || x.art === t.art));
+const freieExtras = () => auswahl().filter((t) => t.kategorie === 'Accessoire' && !outfit.extras.some((x) => x.id === t.id || x.art === t.art));
 function tausche(platz, i, trotzdem) {
   const alt = platz === 'extras' ? outfit.extras[i] : outfit[platz];
   const kat = { shirt: ['T-Shirt'], schicht: ['Pullover', 'Hemd'], hose: ['Hose', 'Kurze Hose'], schuhe: ['Schuhe'], extras: ['Accessoire'] }[platz];
   const mit = (t) => { const e = [...outfit.extras]; if (platz === 'extras') { if (i === undefined) e.push(t); else e[i] = t; return { ...outfit, extras: e }; } return { ...outfit, [platz]: t }; };
-  const reihe = teile.filter((t) => kat.includes(t.kategorie) && !(platz === 'extras' && outfit.extras.some((x, n) => n !== i && (x.id === t.id || x.art === t.art))) && (alt || trotzdem || passtDazu(platz, t)))
-    .map((t) => { const p = pruefe(mit(t)); return { t, geht: p.geht, w: p.punkte - (pauseNoch(t) ? 2 : 0) }; }).sort((a, b) => b.geht - a.geht || b.w - a.w || (a.t.id < b.t.id ? -1 : 1)).map((x) => x.t);
-  if (!reihe.length) return melde(platz === 'extras' ? 'Dafür hast du noch nichts Passendes.' : 'Dafür ist noch kein Teil im Schrank.');
+  const reihe = auswahl().filter((t) => kat.includes(t.kategorie) && !(platz === 'extras' && outfit.extras.some((x, n) => n !== i && (x.id === t.id || x.art === t.art))) && (alt || trotzdem || passtDazu(platz, t)) && (wahlZahl() < 2 || (alt && t.id === alt.id) || sinnvoll(mit(t))))
+    .map((t) => { const p = pruefe(mit(t)); return { t, geht: p.geht, w: p.punkte + mag(mit(t)) - (pauseNoch(t) ? 2 : 0) }; }).sort((a, b) => b.geht - a.geht || b.w - a.w || (a.t.id < b.t.id ? -1 : 1)).map((x) => x.t);
+  if (wahlZahl() > 1 && !reihe.some((t) => !alt || t.id !== alt.id)) return melde('Zu deiner Auswahl passt hier sonst nichts.');
+  if (!reihe.length) return melde(platz === 'extras' ? 'Dafür hast du noch nichts Passendes.' : 'Dafür ist noch kein Teil im ' + (ausKoffer() ? 'Koffer.' : 'Schrank.'));
   if (alt && reihe.length === 1 && reihe[0].id === alt.id) return melde('Dafür hast du noch kein anderes Teil.');
   tauschliste[platz + (i ?? '')] ??= []; const gesehen = tauschliste[platz + (i ?? '')]; if (alt && !gesehen.includes(alt.id)) gesehen.push(alt.id);
   let t = reihe.find((x) => !gesehen.includes(x.id)); if (!t) { gesehen.length = 0; if (alt) gesehen.push(alt.id); t = reihe.find((x) => !alt || x.id !== alt.id); }
-  gesehen.push(t.id); outfit = mit(t); if (platz === 'schicht') gelupft = false; if (platz === 'shirt' && outfit.schicht) gelupft = true; if (platz === 'schuhe') outfit.socken = sockeZu(t); zeigeHeute();
+  gesehen.push(t.id); outfit = mit(t); if (platz === 'schicht') { gelupft = false; ohneSchicht = false; } if (platz === 'shirt' && outfit.schicht) gelupft = true; if (platz === 'schuhe') outfit.socken = sockeHier(t); zeigeHeute();
 }
-let fest = null; /* id des Teils, um das herum vorgeschlagen wird */
-const festesTeil = () => teile.find((t) => t.id === fest) || null;
+/* Selbst gewählte Teile, um die herum vorgeschlagen wird: höchstens eins je Platz. ohneSchicht: ausdrücklich kein Pullover */
+let feste = [], ohneSchicht = false;
+const wahlZahl = () => feste.length + (ohneSchicht ? 1 : 0), allesGewaehlt = () => ['shirt', 'hose', 'schuhe'].every(festAuf) && (ohneSchicht || !!festAuf('schicht'));
+const PLATZ = { 'T-Shirt': 'shirt', 'Pullover': 'schicht', 'Hemd': 'schicht', 'Hose': 'hose', 'Kurze Hose': 'hose', 'Schuhe': 'schuhe', 'Accessoire': 'extras' };
+const festeTeile = () => feste.map((id) => teile.find((t) => t.id === id)).filter(Boolean), festAuf = (platz) => festeTeile().find((t) => PLATZ[t.kategorie] === platz) || null;
+/* Sinnvoll: passt nach den Regeln, höchstens ein Regelbruch, kein doppelter Kragen, solange ein T-Shirt frei ist */
+const tshirtFrei = () => auswahl().some((t) => t.kategorie === 'T-Shirt' && t.art !== 'Poloshirt' && !pauseNoch(t));
+const sinnvoll = (o) => { const p = pruefe(o); return p.geht && p.mut.length <= 1 && !(zweiKragen(o) && tshirtFrei()); };
+/* Leerer Text, wenn es mit diesen festen Teilen mindestens ein sinnvolles Outfit gibt, sonst der Grund */
+function festGrund(l, ohne) {
+  const auf = (p) => l.find((t) => PLATZ[t.kategorie] === p), aus = auswahl(), alle = (p) => auf(p) ? [auf(p)] : aus.filter((t) => PLATZ[t.kategorie] === p), ex = l.filter((t) => PLATZ[t.kategorie] === 'extras');
+  let best = null; for (const a of alle('shirt')) for (const b of ohne ? [null] : auf('schicht') ? [auf('schicht')] : [null, ...alle('schicht')]) for (const c of alle('hose')) for (const d of alle('schuhe')) {
+    const o = { shirt: a, schicht: b, hose: c, schuhe: d, extras: ex }; if (sinnvoll(o)) return ''; const p = pruefe(o), w = (p.geht ? 0 : 10) + p.mut.length; if (!best || w < best.w) best = { w, p, o };
+  }
+  if (!best) return ''; const g = best.p.mut.length > 1 ? best.p.mut.join(' und ') : best.p.geht ? 'kräftige Farbe bei zwei Kragen übereinander' : best.p.warum; return 'Das passt nicht zusammen: ' + g + '.';
+}
+/* ---------- Kombinieren: je Reihe ein Teil oder „Egal“, Unpassendes verblasst ---------- */
+let wunsch = {}; /* Platz -> id, bei schicht auch 'ohne' */
+const REIHEN = () => [['schicht', auswahl().some((t) => t.kategorie === 'Hemd') ? 'Darüber' : 'Pullover'], ['shirt', 'Shirt'], ['hose', 'Hose'], ['schuhe', 'Schuhe'], ['extras', nurUhren(auswahl().filter((t) => t.kategorie === 'Accessoire')) ? 'Uhr' : 'Extra']];
+const wunschAus = (l, ohne) => { const w = {}; l.forEach((t) => { w[PLATZ[t.kategorie]] = t.id; }); if (ohne) w.schicht = 'ohne'; return w; };
+const wunschTeile = (ausser) => Object.entries(wunsch).filter(([p]) => p !== ausser).map(([, id]) => teile.find((t) => t.id === id)).filter(Boolean);
+/* Warum etwas nicht zur übrigen Auswahl passt, leer wenn es passt */
+function wunschGrund(platz, t) { const l = wunschTeile(platz), ohne = platz === 'schicht' ? !t : wunsch.schicht === 'ohne'; return l.length || ohne ? festGrund(t ? [...l, t] : l, ohne) : ''; }
+function kombiniere(l, ohne) { if (ausKoffer() && l.some((t) => !koffer.includes(t.id))) { merkeQuelle('Schrank'); neuAnfang(); melde('Nicht alles davon ist im Koffer, deshalb aus dem ganzen Schrank'); } wunsch = wunschAus(l, ohne); gehe('kombi'); }
+let kacheln = [];
+function zeigeKombi() {
+  zeigeQuelle('kb-quelle'); const aus = auswahl();
+  for (const p of Object.keys(wunsch)) if (wunsch[p] !== 'ohne' && !aus.some((t) => t.id === wunsch[p])) delete wunsch[p];
+  const weit = Object.fromEntries([...document.querySelectorAll('.kband')].map((b) => [b.dataset.platz, b.scrollLeft])); kacheln = [];
+  $('kb-reihen').replaceChildren(...REIHEN().map(([platz, name]) => {
+    const l = aus.filter((t) => PLATZ[t.kategorie] === platz); if (!l.length) return null; const z = neuesElement('div'), band = neuesElement('div'); z.className = 'kreihe'; z.setAttribute('role', 'group'); z.setAttribute('aria-label', name); band.className = 'kband'; band.dataset.platz = platz;
+    const mach = (wert, t, inhalt) => { const k = neuesElement('button', inhalt); k.type = 'button'; if (t) { const i = new Image(); i.src = urls.get(t.id) || ''; i.alt = ''; k.append(i); k.setAttribute('aria-label', titel(t) + ', ' + t.farbe); }
+      k.onclick = () => { if (k.classList.contains('blass')) return melde(wunschGrund(platz, t)); if (!wert || wunsch[platz] === wert) delete wunsch[platz]; else wunsch[platz] = wert; frischeKombi(); }; kacheln.push({ k, platz, wert, t }); return k; };
+    const egal = mach('', null, 'Egal'); egal.className = 'egal'; if (platz === 'schicht') band.append(mach('ohne', null, 'Ohne')); band.append(...l.map((t) => mach(t.id, t))); z.append(neuesElement('b', name), egal, band); return z;
+  }).filter(Boolean), ...(ausKoffer() && fehltHier().length ? [packHinweis()] : []));
+  document.querySelectorAll('.kband').forEach((b) => { b.scrollLeft = weit[b.dataset.platz] || 0; }); frischeKombi();
+}
+function frischeKombi() {
+  for (const { k, platz, wert, t } of kacheln) { const an = (wunsch[platz] || '') === wert; k.setAttribute('aria-pressed', String(an)); k.classList.toggle('blass', !an && !!wert && !!wunschGrund(platz, t)); }
+  $('kb-leer').hidden = !Object.keys(wunsch).length;
+}
+const zeigGewaehltes = () => document.querySelectorAll('.kband').forEach((b) => { const k = b.querySelector('[aria-pressed=true]'); if (k) b.scrollLeft = Math.max(0, k.offsetLeft - b.offsetLeft - 114); });
+$('kb-leer').onclick = () => { wunsch = {}; frischeKombi(); };
+$('kb-los').onclick = () => { feste = wunschTeile().map((t) => t.id); ohneSchicht = wunsch.schicht === 'ohne'; gezeigt.clear(); tauschliste = {}; outfit = null; gehe('heute'); };
+$('vorgeben').onclick = () => { if (wahlZahl()) kombiniere(festeTeile(), ohneSchicht); else if (outfit) kombiniere([...kern(outfit), ...outfit.extras.slice(0, 1)], !outfit.schicht); else kombiniere([]); zeigGewaehltes(); };
+const loese = (t) => { feste = t ? feste.filter((i) => i !== t.id) : []; if (!t) ohneSchicht = false; gezeigt.clear(); tauschliste = {}; };
 let tauschliste = {}, zuletztOben = []; /* damit nicht mehrmals hintereinander dasselbe Oberteil kommt */
 const heuteEintrag = () => protokoll.find((p) => p.tag === tagText());
 function ausEintrag(p) {
@@ -781,8 +990,8 @@ function ausEintrag(p) {
   if (!o.shirt || !o.hose || !o.schuhe) return null; o.socken = SOCKEN.find((x) => p.ids.includes(x.id)) || sockeZu(o.schuhe); return o;
 }
 function pruefeOutfit() { /* nach Änderungen im Schrank: Teile auffrischen */
-  if (bereich === 'favoriten') zeigeFavoriten();
-  if (fest && !festesTeil()) fest = null;
+  if (bereich === 'koffer') kofferTeile().length ? zeigeKoffer() : gehe('schrank'); if (bereich === 'start') zeigeStart(); if (bereich === 'tag') zeigeTag(); if (bereich === 'wahl') { karte = danach = null; rueck = []; zeigeWahl(); } if (bereich === 'statistik') zeigeStatistik();
+  feste = festeTeile().map((t) => t.id); if (bereich === 'kombi') zeigeKombi();
   if (!outfit) return; const neu = ausEintrag({ ids: [...alleIds(outfit), outfit.socken.id] }); outfit = neu; if (bereich === 'heute') neu ? zeigeHeute() : neuerVorschlag();
 }
 /* Outfit im echten Groessenverhaeltnis, Masse in Zentimetern */
@@ -799,7 +1008,7 @@ function messe(t) {
     const lauf = (y) => { const m = b >> 1; if (!voll(m, y)) return null; let l = m, r = m; while (l > 0 && voll(l - 1, y)) l--; while (r < b - 1 && voll(r + 1, y)) r++; return [l / h, (r + 1) / h]; };
     const suche = (von, bis, besser) => { let w = null; for (let y = Math.round(h * von); y < h * bis; y++) { const n = lauf(y); if (n && (!w || besser(n[1] - n[0], w[1] - w[0]))) w = n; } return w; };
     e.wert = { breite: b / h, saum: suche(0.84, 0.93, (a, z) => a < z), bund: suche(0.02, 0.22, (a, z) => a > z) };
-    if (bereich === 'heute' && outfit) zeigeFigur(outfit); if (bereich === 'favoriten') frischeFiguren();
+    if (bereich === 'heute' && outfit) zeigeFigur(outfit); frischeFiguren();
   }).catch(() => {});
   return null;
 }
@@ -842,91 +1051,213 @@ function reihe(t, tasten) {
     }
   }
   schau.className = 'schau'; const n = neuesElement('span', (socke ? 'Socken' : titel(t)) + ', ' + t.farbe), b = neuesElement('div'); n.className = 'name'; b.className = 'knoepfe';
-  if (t.id === fest) tasten = [['Fest', titel(t) + ' ist fest, lösen', () => { fest = null; gezeigt.clear(); zeigeHeute(); }]];
+  if (feste.includes(t.id)) { tasten = []; const x = neuesElement('span', 'Gewählt'); x.className = 'gewaehlt'; b.append(x); }
   tasten.forEach(([text, label, tu]) => { const x = neuesElement('button', text); x.type = 'button'; x.setAttribute('aria-label', label); x.onclick = tu;
-    if (text === 'Fest') { x.className = 'schloss'; x.title = 'Tippen zum Lösen'; x.insertAdjacentHTML('afterbegin', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'); }
     b.append(x); });
   k.append(schau, n, b); return k;
 }
 function plus(text, tu) { const k = neuesElement('button', '+ ' + text); k.type = 'button'; k.className = 'dazu'; k.onclick = tu; return k; }
 function dazu(platz, text, nichts) {
-  const kat = platz === 'extras' ? freieExtras() : teile.filter((t) => ['Pullover', 'Hemd'].includes(t.kategorie)); if (!kat.length) return [];
+  const kat = platz === 'extras' ? freieExtras() : auswahl().filter((t) => ['Pullover', 'Hemd'].includes(t.kategorie)); if (!kat.length) return [];
   if (kat.some((t) => passtDazu(platz, t))) return [plus(text, () => tausche(platz))];
   const k = neuesElement('div'), b = neuesElement('button', 'Trotzdem zeigen'); k.className = 'nichts'; b.type = 'button'; b.onclick = () => tausche(platz, undefined, true); k.append(neuesElement('span', nichts), b); return [k];
 }
 const nurUhren = (l) => l.every((t) => t.art === 'Uhr');
 function zeigeHeute(hinweis) {
+  $('anlass').hidden = false;
+  zeigeQuelle('quelle');
   const knopf = (box, namen, an, tu) => $(box).replaceChildren(...namen.map(([wert, text]) => { const b = neuesElement('button', text); b.type = 'button'; b.setAttribute('aria-pressed', String(wert === an)); b.onclick = () => tu(wert); return b; }));
   knopf('anlass', Object.keys(ANLAESSE).map((a) => [a, a]), anlass, (a) => { if (a === anlass) return; anlass = a; gezeigt.clear(); tauschliste = {}; neuerVorschlag(); });
-  $('hosenwahl').hidden = !(teile.some((t) => t.kategorie === 'Hose') && teile.some((t) => t.kategorie === 'Kurze Hose'));
-  knopf('hosenwahl', [['Hose', 'Lang'], ['Kurze Hose', 'Kurz']], hosenart, (h) => { if (h === hosenart) return; hosenart = h; const f = festesTeil(); if (f && /Hose$/.test(f.kategorie)) fest = null; gezeigt.clear(); tauschliste = {}; neuerVorschlag(); });
-  ['merken', 'schlecht', 'trage', 'marke-mut', 'figur'].forEach((i) => { $(i).hidden = !outfit; }); $('naechster').hidden = !!fehlende().length;
+  $('hosenwahl').hidden = !(auswahl().some((t) => t.kategorie === 'Hose') && auswahl().some((t) => t.kategorie === 'Kurze Hose'));
+  knopf('hosenwahl', [['Hose', 'Lang'], ['Kurze Hose', 'Kurz']], hosenart, (h) => { if (h === hosenart) return; hosenart = h; const f = festAuf('hose'); if (f) loese(f); gezeigt.clear(); tauschliste = {}; neuerVorschlag(); });
+  ['schlecht', 'trage', 'marke-mut', 'figur'].forEach((i) => { $(i).hidden = !outfit; }); $('naechster').hidden = $('vorgeben').hidden = !!fehltHier().length;
   zeigeFigur(outfit);
   if (!outfit) {
-    const f = fehlende(); $('grundtext').textContent = hinweis || (f.length ? 'Für ein ganzes Outfit fehlt dir noch: ' + f.join(', ') + '.' : ''); $('outfit').replaceChildren(...(f.length ? [plus('Teil eintragen', () => { gehe('schrank'); $('neu').click(); })] : [])); return;
+    $('heutean').hidden = true; if (ausKoffer() && fehltHier().length) { $('grundtext').textContent = ''; $('outfit').replaceChildren(packHinweis()); return; } const f = fehlende(); $('grundtext').textContent = hinweis || (f.length ? 'Für ein ganzes Outfit fehlt dir noch: ' + f.join(', ') + '.' : ''); $('outfit').replaceChildren(...(f.length ? [plus('Teil eintragen', () => { gehe('schrank'); $('neu').click(); })] : [])); return;
   }
-  const p = pruefe(outfit), o = outfit, e = heuteEintrag(), an = e && e.ids.slice().sort().join() === [...alleIds(o), o.socken.id].sort().join(), ruht = kern(o).filter(pauseNoch);
+  const p = pruefe(outfit), o = outfit, e = heuteEintrag(), an = !!e && e.ids.slice().sort().join() === [...alleIds(o), o.socken.id].sort().join();
   $('marke-mut').className = p.mut.length || !p.geht ? 'mutig' : ''; $('marke-mut').textContent = !p.geht ? 'Passt weniger gut' : p.mut.length ? 'Mutig' : 'Stimmig';
-  $('grundtext').textContent = [!p.geht ? p.warum : p.mut.length ? p.mut.join(', ') : [...new Set(sichtbar(outfit).filter((t) => t.kategorie !== 'Accessoire').map((t) => t.farbe))].join(', '), ruht.length && !an ? 'Eigentlich in Pause: ' + ruht.map(titel).join(', ') : ''].filter(Boolean).join('. ');
+  $('grundtext').textContent = '';
+  $('schlecht').hidden = an; if (an) for (const x of ['quelle', 'anlass', 'hosenwahl']) $(x).hidden = true;
   const T = (platz, t, i) => ['Tauschen', titel(t) + ' tauschen', () => tausche(platz, i)], W = (t, tu) => ['Weg', titel(t) + ' weglassen', () => { tu(); zeigeHeute(); }];
   const k = [o.schicht ? reihe(o.schicht, [T('schicht', o.schicht), W(o.schicht, () => { outfit = { ...o, schicht: null }; })])   : dazu('schicht', 'Pullover oder Hemd', 'Kein passender Pullover')[0],
     reihe(o.shirt, [T('shirt', o.shirt)]), reihe(o.hose, [T('hose', o.hose)]), reihe(o.schuhe, [T('schuhe', o.schuhe)]),
     reihe(o.socken, [['Tauschen', 'Socken tauschen', () => { outfit = { ...o, socken: SOCKEN.find((x) => x !== o.socken) }; zeigeHeute(); }]]),
     ...o.extras.map((t, i) => reihe(t, [T('extras', t, i), W(t, () => { outfit = { ...o, extras: o.extras.filter((x) => x !== t) }; })]))];
+  if (an) { $('outfit').replaceChildren(...[o.schicht, o.shirt, o.hose, o.schuhe, o.socken, ...o.extras].filter(Boolean).map((t) => reihe(t, []))); document.querySelectorAll('#outfit .gewaehlt').forEach((x) => x.remove()); }
   const uhren = nurUhren(freieExtras()); k.push(...dazu('extras', uhren ? 'Uhr' : 'Accessoire', uhren ? 'Keine passende Uhr' : 'Kein passendes Accessoire'));
-  $('outfit').replaceChildren(...k.filter(Boolean));
-  const b = bewertungen.find((x) => x.anlass === anlass && x.ids.slice().sort().join('+') === kernSchluessel(o));
-  const f = istFavorit(o); $('merken').setAttribute('aria-pressed', String(!!f)); $('merken').textContent = f ? 'Gemerkt' : 'Merken'; $('schlecht').setAttribute('aria-pressed', String(!!b && !b.gut));
-  $('trage').textContent = an ? 'Eingetragen, rückgängig?' : 'Trage ich heute'; $('trage').className = an ? '' : 'haupt';
+  if (!an) $('outfit').replaceChildren(...k.filter(Boolean));
+  const b = urteilZu(o); $('schlecht').setAttribute('aria-pressed', String(!!b && !b.gut));
+  $('trage').textContent = an ? 'Rückgängig' : 'Trage ich heute'; $('heutean').hidden = !an; $('naechster').hidden = $('vorgeben').hidden = !!an; $('trage').className = an ? '' : 'haupt';
+}
+const urteilZu = (o) => bewertungen.find((x) => x.ids.join('+') === kernSchluessel(o));
+/* gut: true, false oder null (Urteil zurücknehmen) */
+async function urteile(o, gut, stand) {
+  const k = kernSchluessel(o), alt = bewertungen, rest = alt.filter((x) => x.ids.join('+') !== k);
+  bewertungen = gut === null ? rest : [...rest, stand || { ids: k.split('+'), gut, am: Date.now() }]; geschmack = null;
+  try { await merkeListe('bewertungen', bewertungen); } catch (e) { bewertungen = alt; geschmack = null; melde('Das hat nicht geklappt.'); throw e; }
 }
 async function bewerte(gut) {
-  const k = kernSchluessel(outfit), alt = bewertungen.find((x) => x.anlass === anlass && x.ids.slice().sort().join('+') === k), rest = bewertungen.filter((x) => x !== alt), weg = alt && alt.gut === gut;
-  const neu = weg ? rest : [...rest, { ids: kern(outfit).map((t) => t.id), gut, anlass }];
-  try { await merkeListe('bewertungen', neu); bewertungen = neu; zaehleAenderung(); zeige(); if (!gut && !weg) { melde('Kommt für „' + anlass + '“ nicht mehr'); neuerVorschlag(); } else zeigeHeute(); } catch (e) { melde('Das hat nicht geklappt.'); }
+  const alt = urteilZu(outfit), weg = alt && alt.gut === gut;
+  try { await urteile(outfit, weg ? null : gut); } catch (e) { return; }
+  zaehleAenderung(); zeige(); if (!gut && !weg) { melde('Kommt ab jetzt seltener'); neuerVorschlag(); } else zeigeHeute();
 }
 $('schlecht').onclick = () => bewerte(false);
 const idsVon = (o) => [...alleIds(o), o.socken.id], schluesselVon = (ids) => ids.slice().sort().join('+');
-const istFavorit = (o) => favoriten.find((f) => schluesselVon(f.ids) === schluesselVon(idsVon(o)));
 async function trageEin(o) {
   const war = heuteEintrag(), ids = idsVon(o), gleich = war && schluesselVon(war.ids) === schluesselVon(ids), rest = protokoll.filter((p) => p !== war), neu = gleich ? rest : [...rest, { tag: tagText(), ids, anlass }];
-  try { await merkeListe('protokoll', neu); protokoll = neu; zaehleAenderung(); zeige(); melde(gleich ? 'Eintrag für heute gelöscht' : war ? 'Outfit für heute geändert' : 'Viel Spaß damit!'); } catch (e) { melde('Das hat nicht geklappt.'); }
+  try { await merkeListe('protokoll', neu); protokoll = neu; geschmack = null; zaehleAenderung(); zeige(); melde(gleich ? 'Eintrag für heute gelöscht' : war ? 'Outfit für heute geändert' : 'Viel Spaß damit!'); } catch (e) { melde('Das hat nicht geklappt.'); }
 }
 $('trage').onclick = async () => { await trageEin(outfit); zeigeHeute(); };
-async function speichereFavoriten(neu, text) {
-  try { await merkeListe('favoriten', neu); favoriten = neu; zaehleAenderung(); zeige(); if (text) melde(text); return true; } catch (e) { melde('Das hat nicht geklappt.'); return false; }
+let figuren = []; /* Figuren, die nach dem Vermessen der Bilder neu gezeichnet werden */
+const frischeFiguren = () => figuren.forEach(([box, o]) => { const alt = box.querySelector('svg'), neu = baueFigur(o, false, false); alt ? alt.replaceWith(neu) : box.prepend(neu); });
+const fehltText = () => 'Für ein ganzes Outfit fehlt dir noch: ' + fehlende().join(', ') + '.';
+
+/* Alle Kombinationen, unabhängig von Anlass und Regeln */
+function kombis() {
+  const k = (...x) => teile.filter((t) => x.includes(t.kategorie)), sh = k('T-Shirt'), sc = [null, ...k('Pullover', 'Hemd')], ho = k('Hose', 'Kurze Hose'), su = k('Schuhe'), l = [];
+  const baue = (a, b, c, d) => l.push({ shirt: a, schicht: b, hose: c, schuhe: d, extras: [], socken: sockeZu(d) }), z = (x) => x[Math.floor(Math.random() * x.length)];
+  if (sh.length * sc.length * ho.length * su.length <= 20000) for (const a of sh) for (const b of sc) for (const c of ho) for (const d of su) baue(a, b, c, d);
+  else for (let i = 0; i < 5000; i++) baue(z(sh), z(sc), z(ho), z(su));
+  return l;
 }
-$('merken').onclick = async () => { const f = istFavorit(outfit); await speichereFavoriten(f ? favoriten.filter((x) => x !== f) : [{ ids: idsVon(outfit), name: '' }, ...favoriten], f ? 'Nicht mehr gemerkt' : 'Liegt jetzt in den Favoriten'); zeigeHeute(); };
-let favFiguren = [];
-const frischeFiguren = () => favFiguren.forEach(([box, o]) => box.replaceChildren(baueFigur(o, false, false)));
-function zeigeFavoriten() {
-  favFiguren = []; const e = heuteEintrag(); $('favleer').hidden = favoriten.length > 0;
-  $('favgitter').replaceChildren(...favoriten.map((f) => {
-    const k = neuesElement('div'), o = ausEintrag(f), fehlt = f.ids.filter((i) => !teile.some((t) => t.id === i) && !SOCKEN.some((x) => x.id === i)).length; k.className = 'fav';
-    if (o) { const b = neuesElement('button'); b.type = 'button'; b.className = 'bild'; b.setAttribute('aria-label', 'In Heute öffnen'); b.title = 'In „Heute“ öffnen'; b.append(baueFigur(o, false, false)); favFiguren.push([b, o]); b.onclick = () => { gelupft = false; gedreht = new Set(); outfit = o; fest = null; tauschliste = {}; gehe('heute'); }; k.append(b); }
-    const n = neuesElement('input'); n.value = f.name; n.placeholder = 'Name (freiwillig)'; n.maxLength = 40; n.setAttribute('aria-label', 'Name des Outfits');
-    n.onchange = () => speichereFavoriten(favoriten.map((x) => schluesselVon(x.ids) === schluesselVon(f.ids) ? { ...x, name: n.value.trim() } : x)); n.onkeydown = (ev) => { if (ev.key === 'Enter') n.blur(); }; k.append(n);
-    if (fehlt) k.append(neuesElement('p', (fehlt === 1 ? 'Ein Teil ist' : fehlt + ' Teile sind') + ' nicht mehr im Schrank.'));
-    const p = neuesElement('div'), w = neuesElement('button', 'Entfernen'); p.className = 'paar';
-    if (o && !fehlt) { const an = e && schluesselVon(e.ids) === schluesselVon(f.ids), t = neuesElement('button', an ? 'Eingetragen' : 'Trage ich heute'); t.type = 'button'; t.className = an ? 'drin' : 'haupt'; t.onclick = async () => { await trageEin(o); if (!an) { outfit = o; gelupft = false; } zeigeFavoriten(); }; p.append(t); }
-    w.type = 'button'; w.className = 'weg'; w.onclick = async () => { await speichereFavoriten(favoriten.filter((x) => schluesselVon(x.ids) !== schluesselVon(f.ids)), 'Aus den Favoriten entfernt'); zeigeFavoriten(); }; p.append(w); k.append(p); return k;
+
+/* ---------- Outfit des Tages ---------- */
+const kernIds = (ids) => ids.filter((i) => { const t = teile.find((x) => x.id === i); return t && t.kategorie !== 'Accessoire'; }).sort().join('+');
+async function tagesOutfit() {
+  const heute = tagText(), da = tages.find((x) => x.tag === heute), o = da && ausEintrag(da); if (o) return o;
+  const liste = mische(kombis()), frueher = tages.filter((x) => x.tag !== heute); let gesehen = new Set(frueher.map((x) => kernIds(x.ids))), offen = liste.filter((x) => !gesehen.has(kernSchluessel(x))), alt = frueher;
+  if (!offen.length) { alt = frueher.slice(-1); offen = liste.filter((x) => !alt.length || kernSchluessel(x) !== kernIds(alt[0].ids)); if (!offen.length) offen = liste; } /* alle gesehen: von vorn */
+  const zuvor = frueher.slice(-3).map(ausEintrag).filter(Boolean).map((x) => obenVon(x).id), rang = (x) => { const u = urteilZu(x); return (u && !u.gut ? 2 : 0) + (zuvor.includes(obenVon(x).id) ? 1 : 0); };
+  const neu = offen.map((x) => [rang(x), x]).sort((a, b) => a[0] - b[0])[0][1], uhr = teile.filter((t) => t.kategorie === 'Accessoire'); if (uhr.length && Math.random() < 0.5) neu.extras = [mische(uhr)[0]];
+  tages = [...alt, { tag: heute, ids: idsVon(neu) }]; try { await merkeListe('tages', tages); } catch (e) { /* bleibt bis zum Schließen gleich */ } return neu;
+}
+const datumLang = () => new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+let tagO = null;
+async function zeigeTag() {
+  $('tagdatum').textContent = datumLang(); const fehlt = !!fehlende().length; $('taganders').hidden = $('tagtrage').hidden = fehlt;
+  if (fehlt) { figuren = []; $('tagan').hidden = true; $('tagfigur').textContent = fehltText(); return; }
+  tagO = await tagesOutfit(); if (bereich !== 'tag') return; figuren = [[$('tagfigur'), tagO]]; $('tagfigur').replaceChildren(baueFigur(tagO, false, false));
+  const e = heuteEintrag(), an = e && schluesselVon(e.ids) === schluesselVon(idsVon(tagO)); $('tagtrage').textContent = an ? 'Rückgängig' : 'Trage ich heute'; $('tagtrage').className = an ? '' : 'haupt'; $('tagan').hidden = !an; $('taganders').hidden = !!an;
+}
+$('tagtrage').onclick = async () => { await trageEin(tagO); const e = heuteEintrag(); if (e) { outfit = ausEintrag(e); feste = []; ohneSchicht = false; gelupft = false; tauschliste = {}; } zeigeTag(); };
+$('taganders').onclick = () => { gehe('heute'); };
+
+/* ---------- Startseite ---------- */
+async function zeigeStart() {
+  $('st-datum').textContent = datumLang(); zeigeKofferReiter();
+  const tagNr = Math.floor(Date.now() / 864e5), k = (...x) => teile.filter((t) => x.includes(t.kategorie)), von = (l, n) => l[(tagNr + n) % l.length], fehlt = !!fehlende().length;
+  const bilder = (box, l) => $(box).replaceChildren(...l.filter(Boolean).map((t) => { const i = new Image(); i.src = urls.get(t.id) || ''; i.alt = ''; return i; }));
+  const e = heuteEintrag(), h = e && ausEintrag(e); bilder('k-heute', h ? [obenVon(h), h.hose, h.schuhe] : [von(k('T-Shirt'), 3), von(k('Hose', 'Kurze Hose'), 1), von(k('Schuhe'), 0)]);
+  const ho = k('Hose', 'Kurze Hose'); bilder('k-kombi', ho.length > 2 ? [ho[0], ho[1], ho[2]] : [von(k('T-Shirt'), 2), ho[0], von(k('Schuhe'), 1)]);
+  bilder('k-schrank', [von(k('Pullover', 'Hemd'), 1), von(k('T-Shirt'), 6), von(k('T-Shirt'), 1)]);
+  $('k-heutetext').textContent = h ? 'Für heute eingetragen' : 'Vorschläge für Alltag oder Ausgehen'; $('k-schranktext').textContent = teile.length === 1 ? '1 Teil ansehen' : teile.length + ' Teile ansehen';
+  if (fehlt) { figuren = []; $('k-tag').textContent = fehltText(); return; }
+  const o = await tagesOutfit(); if (bereich !== 'start') return; figuren = [[$('k-tag'), o]]; $('k-tag').replaceChildren(baueFigur(o, false, false));
+}
+document.querySelectorAll('.kachel').forEach((b) => { b.onclick = () => gehe(b.dataset.ziel); });
+$('st-sicherung').onclick = () => $('m-sicherung').click();
+
+/* ---------- Ja oder Nein ---------- */
+let karte = null, danach = null, rueck = [], wGezaehlt = false;
+function zieheKarte(...ausser) {
+  const oben = ausser.filter(Boolean).map((o) => obenVon(o).id), weg = ausser.filter(Boolean).map(kernSchluessel), liste = kombis(), stand = new Map(bewertungen.map((b) => [b.ids.join('+'), b.am]));
+  const am = (o) => stand.get(kernSchluessel(o)), neu = liste.filter((o) => am(o) === undefined), alt = liste.filter((o) => am(o) !== undefined).sort((a, b) => am(a) - am(b)).slice(0, 25), reif = alt.filter((o) => Date.now() - am(o) > 30 * 864e5);
+  let topf = neu.length && !(reif.length && Math.random() < 0.15) ? neu : reif.length ? reif : alt; topf = topf.filter((o) => !weg.includes(kernSchluessel(o)));
+  if (!topf.length) topf = liste.filter((o) => !weg.includes(kernSchluessel(o))); if (!topf.length) topf = liste;
+  const anders = topf.filter((o) => !oben.includes(obenVon(o).id)); return mische(anders.length ? anders : topf)[0];
+}
+function zeigeWahl() {
+  const fehlt = !!fehlende().length, box = $('wkarte'); for (const i of ['wja', 'wnein', 'wzurueck', 'wtext']) $(i).hidden = fehlt; if (fehlt) { figuren = []; box.textContent = fehltText(); return; }
+  if (!karte) karte = zieheKarte(); if (!danach) { danach = zieheKarte(karte); baueFigur(danach, false, false); /* misst schon vor */ }
+  box.style.transform = ''; const j = neuesElement('span', 'Ja'), n = neuesElement('span', 'Nein'); j.className = 'stempel ja'; n.className = 'stempel nein'; j.ariaHidden = n.ariaHidden = 'true';
+  box.replaceChildren(baueFigur(karte, false, false), j, n); figuren = [[box, karte]]; $('wzurueck').disabled = !rueck.length;
+}
+async function urteil(gut, ab = 0) {
+  if (!karte || fehlende().length) return; const o = karte, alt = urteilZu(o), box = $('wkarte'), f = box.cloneNode(true);
+  f.removeAttribute('id'); f.classList.add('weg'); f.style.transform = box.style.transform || 'translateX(' + ab + 'px)'; f.querySelector(gut ? '.ja' : '.nein').style.opacity = 1; $('wbuehne').append(f); f.getBoundingClientRect(); f.style.transform = 'translateX(' + (gut ? 720 : -720) + 'px) rotate(' + (gut ? 16 : -16) + 'deg)'; f.style.opacity = 0; setTimeout(() => f.remove(), 280);
+  rueck = [...rueck.slice(-19), { o, alt }]; karte = danach; danach = null; const fertig = urteile(o, gut); zeigeWahl();
+  try { await fertig; if (!wGezaehlt || !offeneAenderungen()) { wGezaehlt = true; zaehleAenderung(); zeige(); } } catch (e) { /* schon gemeldet */ }
+}
+$('wja').onclick = () => urteil(true); $('wnein').onclick = () => urteil(false);
+$('wzurueck').onclick = async () => { const r = rueck.pop(); if (!r) return; danach = karte; karte = r.o; zeigeWahl(); try { await urteile(r.o, r.alt ? r.alt.gut : null, r.alt); } catch (e) { /* schon gemeldet */ } };
+{
+  let start = null; const box = $('wkarte');
+  const stempel = (d) => { const j = box.querySelector('.ja'), n = box.querySelector('.nein'); if (j) j.style.opacity = Math.min(1, Math.max(0, d / 110)); if (n) n.style.opacity = Math.min(1, Math.max(0, -d / 110)); };
+  box.addEventListener('pointerdown', (e) => { if (!karte || start || e.button) return; start = { x: e.clientX, t: performance.now(), id: e.pointerId }; box.style.transition = ''; box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove', (e) => { if (!start || e.pointerId !== start.id) return; const d = e.clientX - start.x; box.style.transform = 'translateX(' + d + 'px) rotate(' + d / 22 + 'deg)'; stempel(d); });
+  const los = (e) => { if (!start || e.pointerId !== start.id) return; const d = e.clientX - start.x, v = Math.abs(d) / Math.max(1, performance.now() - start.t); start = null;
+    if (e.type === 'pointerup' && (Math.abs(d) > 110 || (Math.abs(d) > 45 && v > 0.6))) return urteil(d > 0); box.style.transition = 'transform .18s'; box.style.transform = ''; stempel(0); setTimeout(() => { box.style.transition = ''; }, 200); };
+  box.addEventListener('pointerup', los); box.addEventListener('pointercancel', los);
+}
+addEventListener('keydown', (e) => { if (bereich !== 'wahl' || document.querySelector('dialog[open]')) return; if (e.key === 'ArrowRight') urteil(true); if (e.key === 'ArrowLeft') urteil(false); });
+
+/* ---------- Statistik ---------- */
+/* Übersicht mit einer Karte je Auswertung. Neue Auswertungen kommen als weiterer Eintrag dazu. */
+let sfilter = 'Alle', sansicht = '';
+const vorTagen = (n) => n <= 0 ? 'heute' : n === 1 ? 'gestern' : 'vor ' + n + ' Tagen', mal = (n) => n ? n + '-mal' : 'Nie';
+function seltenGetragen() {
+  const zahl = new Map(); protokoll.forEach((p) => new Set(p.ids).forEach((i) => zahl.set(i, (zahl.get(i) || 0) + 1)));
+  return teile.map((t) => ({ t, n: zahl.get(t.id) || 0, z: zuletzt(t.id) })).sort((a, b) => a.n - b.n || (a.n ? (b.z ?? 0) - (a.z ?? 0) : a.t.angelegt - b.t.angelegt));
+}
+const AUSWERTUNGEN = [{ id: 'selten', titel: 'Am wenigsten getragen', karte: () => {
+  const b = neuesElement('span'); if (!protokoll.length) { b.textContent = 'Hier siehst du etwas, sobald du ein Outfit mit „Trage ich heute“ einträgst.'; return b; }
+  b.className = 'teile'; b.append(...seltenGetragen().slice(0, 5).map(({ t, n }) => { const x = neuesElement('span'), i = new Image(); i.src = urls.get(t.id) || ''; i.alt = titel(t) + ' ' + t.farbe; x.append(i, mal(n)); return x; })); return b;
+}, seite: zeigeSelten }, { id: 'farben', titel: 'Farben im Schrank', karte: farbkarte }];
+/* Je Kategorie ein Balken: ein Feld je Farbe, so breit wie ihr Anteil, im Ton des Fotos */
+function farbkarte() {
+  const g = neuesElement('div'); g.className = 'farben'; if (!teile.length) { g.className = 'leise'; g.textContent = 'Hier siehst du etwas, sobald Teile im Schrank sind.'; return g; }
+  for (const a of KATEGORIEN) {
+    const l = teile.filter((t) => t.kategorie === a); if (!l.length) continue; const zahl = new Map(); l.forEach((t) => zahl.set(t.farbe, (zahl.get(t.farbe) || 0) + 1));
+    const namen = Object.keys(FARBEN), f = [...zahl].sort((x, y) => y[1] - x[1] || namen.indexOf(x[0]) - namen.indexOf(y[0])), z = neuesElement('div'), bar = neuesElement('div'), liste = neuesElement('div'); bar.className = 'bar'; liste.className = 'namen'; bar.setAttribute('aria-hidden', 'true');
+    const feld = (n) => { const i = neuesElement('i'), t = l.find((x) => x.farbe === n && x.hex), w = (FARBEN[n] || [])[0]; i.style.background = n === 'Bunt' ? 'linear-gradient(90deg,#c44,#db4,#5a7,#47b)' : t ? t.hex : w ? 'rgb(' + w.join() + ')' : 'var(--knopf)'; return i; };
+    for (const [n, m] of f) { const text = n + (m > 1 ? ' ' + m : ''), s = neuesElement('span'), e = neuesElement('span'); s.style.flexGrow = m; s.append(feld(n), text); e.append(feld(n), text); bar.append(s); liste.append(e); }
+    z.append(bar, liste); g.append(neuesElement('b', a === 'Accessoire' && nurUhren(l) ? 'Uhren' : a), z);
+  }
+  return g;
+}
+/* Passt ein Name nicht unter sein Feld, stehen alle Namen der Reihe als Liste darunter */
+const messeFarben = () => document.querySelectorAll('.farben>div').forEach((z) => { z.classList.remove('eng'); z.classList.toggle('eng', [...z.querySelectorAll('.bar span')].some((s) => s.scrollWidth > s.clientWidth)); });
+addEventListener('resize', () => { if (bereich === 'statistik') messeFarben(); });
+function zeigeStatistik() {
+  const a = AUSWERTUNGEN.find((x) => x.id === sansicht); $('s-uebersicht').hidden = !!a; for (const x of AUSWERTUNGEN.filter((y) => y.seite)) $('s-' + x.id).hidden = x !== a; if (a) return a.seite();
+  $('s-karten').replaceChildren(...AUSWERTUNGEN.map((x) => { const k = neuesElement(x.seite ? 'button' : 'div'), o = neuesElement('span'); k.className = 'skarte' + (x.seite ? '' : ' fest'); o.className = 'oben'; o.append(neuesElement('b', x.titel)); if (x.seite) { k.type = 'button'; o.append(neuesElement('span', 'Alle ansehen')); k.onclick = () => { sansicht = x.id; scrollTo(0, 0); zeigeStatistik(); }; } k.append(o, x.karte()); return k; })); messeFarben();
+}
+function zeigeSelten() {
+  const arten = KATEGORIEN.filter((k) => teile.some((t) => t.kategorie === k)); if (!arten.includes(sfilter)) sfilter = 'Alle';
+  $('sfilter').replaceChildren(...['Alle', ...arten].map((k) => { const b = neuesElement('button', k === 'Accessoire' && nurUhren(teile.filter((t) => t.kategorie === k)) ? 'Uhren' : k); b.type = 'button'; b.setAttribute('aria-pressed', String(k === sfilter)); b.onclick = () => { sfilter = k; zeigeSelten(); }; return b; }));
+  $('sliste').replaceChildren(...seltenGetragen().filter((x) => sfilter === 'Alle' || x.t.kategorie === sfilter).map(({ t, n, z }) => {
+    const k = neuesElement('button'), i = new Image(); k.type = 'button'; k.className = 'karte'; k.setAttribute('aria-label', titel(t) + ', ' + t.farbe + ', ' + (n ? n + '-mal getragen' : 'nie getragen'));
+    k.onclick = () => waehle(t, n ? n + '-mal getragen, zuletzt ' + vorTagen(z ?? 0) : 'Noch nie getragen'); i.src = urls.get(t.id) || ''; i.alt = ''; k.append(i, neuesElement('b', mal(n))); return k;
   }));
 }
-$('naechster').onclick = () => { tauschliste = {}; neuerVorschlag(); };
+$('s-zurueck').onclick = () => { sansicht = ''; zeigeStatistik(); };
+const freierVorschlag = () => { if (allesGewaehlt()) { loese(); wunsch = {}; melde('Deine Auswahl ist aufgehoben'); } };
+$('naechster').onclick = () => { freierVorschlag(); tauschliste = {}; neuerVorschlag(); };
 function gehe(wohin) {
-  bereich = wohin;
-  for (const n of ['heute', 'schrank', 'favoriten']) { $(n).hidden = wohin !== n; wohin === n ? $('n-' + n).setAttribute('aria-current', 'page') : $('n-' + n).removeAttribute('aria-current'); }
+  if (wohin === 'koffer' && !kofferTeile().length) wohin = 'schrank'; if (wohin !== waehlt) beende();
+  bereich = wohin; figuren = []; scrollTo(0, 0);
+  document.body.classList.toggle('start', wohin === 'start');
+  $('start').hidden = wohin !== 'start';
+  for (const n of ['tag', 'heute', 'kombi', 'wahl', 'schrank', 'koffer', 'statistik']) { $(n).hidden = wohin !== n; wohin === n ? $('n-' + n).setAttribute('aria-current', 'page') : $('n-' + n).removeAttribute('aria-current'); }
   if (wohin === 'heute') outfit ? zeigeHeute() : neuerVorschlag();
-  if (wohin === 'favoriten') zeigeFavoriten();
+  if (wohin === 'kombi') zeigeKombi();
+  if (wohin === 'koffer') zeigeKoffer(); if (wohin === 'start') zeigeStart(); if (wohin === 'tag') zeigeTag(); if (wohin === 'wahl') { wGezaehlt = false; zeigeWahl(); } if (wohin === 'statistik') { sansicht = ''; zeigeStatistik(); }
 }
-$('n-heute').onclick = () => gehe('heute'); $('n-favoriten').onclick = () => gehe('favoriten');
+$('n-heute').onclick = () => gehe('heute'); for (const n of ['tag', 'kombi', 'wahl', 'koffer', 'statistik']) $('n-' + n).onclick = () => gehe(n);
+
+let geoeffnetAm = tagText(); /* Die App bleibt oft im Hintergrund offen: am nächsten Tag wieder mit der Übersicht beginnen */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !db || geoeffnetAm === tagText() || document.querySelector('dialog[open]')) return; geoeffnetAm = tagText(); outfit = null; feste = []; ohneSchicht = false; wunsch = {}; gezeigt.clear(); tauschliste = {}; gehe('start'); });
 $('a-zu').onclick = () => $('auswahl').close();
+$('a-koffer').onclick = () => { $('auswahl').close(); const i = gewaehlt.id, drin = koffer.includes(i); packeUm(drin ? koffer.filter((x) => x !== i) : [...koffer, i], drin ? '1 Teil herausgenommen' : '1 Teil eingepackt'); };
 $('a-bearbeiten').onclick = () => { $('auswahl').close(); bearbeite(gewaehlt); };
-$('a-outfit').onclick = () => { $('auswahl').close(); fest = gewaehlt.id; gezeigt.clear(); tauschliste = {}; outfit = null; gehe('heute'); };
+$('a-outfit').onclick = () => { $('auswahl').close(); outfitMit([gewaehlt]); };
 $('auswahl').addEventListener('click', (e) => { if (e.target === $('auswahl')) $('auswahl').close(); });
 $('m-sicherung').onclick = () => { zeige(); $('sicherungsfenster').showModal(); bereiteKopieVor(); }; $('s-zu').onclick = () => $('sicherungsfenster').close();
 $('sicherungsfenster').addEventListener('close', () => document.body.append($('meldung'))); $('n-schrank').onclick = () => { filter = filter === 'Papierkorb' ? 'Alle' : filter; zeige(); gehe('schrank'); };
 
 /* ---------- Bedienung ---------- */
+document.addEventListener('touchstart', () => {}, { passive: true }); /* erst damit zeigt Safari gedrückte Knöpfe */
 KATEGORIEN.forEach((k) => $('kategorie').add(new Option(k, k)));
 $('kategorie').add(new Option('Bitte wählen', ''), 0);
 Object.keys(FARBEN).forEach((k) => $('farbe').add(new Option(k, k))); $('farbe').add(new Option('Bitte wählen', ''), 0);
@@ -939,7 +1270,7 @@ $('frei').onchange = () => { offen[offen.seite].frei = $('frei').checked; rechne
 $('staerke').oninput = () => { offen[offen.seite].staerke = +$('staerke').value; rechne(offen.seite); };
 $('s-vorn').onclick = () => wechsle('vorn'); $('s-hinten').onclick = () => wechsle('hinten');
 $('ohne').onclick = () => { offen.hinten = seiteLeer(); zeigeSeite(); };
-$('papierkorb').onclick = () => { filter = bereich === 'schrank' && filter === 'Papierkorb' ? 'Alle' : 'Papierkorb'; zeige(); gehe('schrank'); };
+$('papierkorb').onclick = () => { beende(); filter = bereich === 'schrank' && filter === 'Papierkorb' ? 'Alle' : 'Papierkorb'; zeige(); gehe('schrank'); };
 $('farbe').onchange = () => { offen.farbeSelbst = true; zeigeName(); };
 $('kategorie').addEventListener('input', () => { zeigeArten(); if ($('kategorie').value === 'Accessoire' && !$('art').value) { $('art').value = 'Uhr'; zeigeName(); } });
 ['kategorie', 'art', 'marke', 'merkmal'].forEach((i) => $(i).addEventListener('input', zeigeName));
@@ -952,10 +1283,10 @@ addEventListener('dragover', (e) => e.preventDefault());
 addEventListener('drop', (e) => { e.preventDefault(); tiefe = 0; document.body.classList.remove('zieht'); nimmDateien(e.dataTransfer.files); });
 /* ---------- Ohne Internet und neue Versionen (nur über die Internetadresse, nicht als lose Datei) ---------- */
 if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
-  const sw = navigator.serviceWorker, hatte = !!sw.controller; let neu = false, anmeldung = null;
+  const sw = navigator.serviceWorker, kontrolle = !!sw.controller; let hatte = kontrolle, neu = false, anmeldung = null;
   const laden = () => location.reload();
-  sw.addEventListener('controllerchange', () => { if (!hatte) return melde('Bereit. Der Kleiderschrank startet jetzt auch ohne Internet.'); neu = true; $('neuversion').hidden = false; });
-  $('neuversion').onclick = laden;
+  sw.addEventListener('controllerchange', () => { if (!hatte) { hatte = true; return melde('Bereit. Der Kleiderschrank startet jetzt auch ohne Internet.'); } neu = neuBereit = true; zeige(); $('neuversion').hidden = $('st-neu').hidden = false; });
+  $('neuversion').onclick = $('st-neu').onclick = laden;
   sw.register('sw.js', { updateViaCache: 'none' }).then((a) => { anmeldung = a; }).catch(() => {});
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
@@ -966,7 +1297,7 @@ if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
 }
 (async () => {
   zeige(); gehe('schrank');
-  try { db = await oeffneDb(); await lese(); const e = heuteEintrag(); if (e) { outfit = ausEintrag(e); if (outfit && ANLAESSE[e.anlass]) anlass = e.anlass; } gehe(fehlende().length ? 'schrank' : 'heute'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
+  try { db = await oeffneDb(); await lese(); await raeumeAuf(); merkeStart(); zeige(); const e = heuteEintrag(); if (e) { outfit = ausEintrag(e); if (outfit && ANLAESSE[e.anlass]) anlass = e.anlass; } gehe('start'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
   catch (e) { $('warnung').hidden = false; $('warnung').textContent = 'Der Schrank lässt sich nicht öffnen. Bitte nutze ein normales Safari-Fenster, kein privates, und immer die neueste Version der Datei.'; $('neu').disabled = $('allebilder').disabled = true; }
 })();
 </script>
